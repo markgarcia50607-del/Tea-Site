@@ -75,7 +75,7 @@ export const PhotoAlbum: React.FC<PhotoAlbumProps> = ({ memories, onAddMemory, o
 
   // YouTube Audio Background Player states
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [volume, setVolume] = useState<number>(75);
+  const [volume, setVolume] = useState<number>(35);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const playerRef = useRef<any>(null);
 
