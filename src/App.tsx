@@ -12,6 +12,7 @@ import { PhotoAlbum } from './components/PhotoAlbum';
 import { PixelBouquet } from './components/PixelBouquet';
 import { LoveLetterBoard } from './components/LoveLetterBoard';
 import { KissClicker } from './components/KissClicker';
+import { FortuneCookie } from './components/FortuneCookie';
 import { LoveDistanceMap } from './components/LoveDistanceMap';
 import { YearlyRecap } from './components/YearlyRecap';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
@@ -43,11 +44,21 @@ export default function App() {
     return DEFAULT_CONFIG;
   });
 
-  // Photo memories
+  // Photo memories (15 screenshot memories)
   const [memories, setMemories] = useState<PhotoMemory[]>(() => {
-    const saved = localStorage.getItem('pixel_romance_memories_v3');
-    if (saved) return JSON.parse(saved);
-    localStorage.setItem('pixel_romance_memories_v3', JSON.stringify(INITIAL_MEMORIES));
+    const saved = localStorage.getItem('pixel_romance_memories_v4');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        // Ensure legacy 3-item unsplash list isn't stuck in localStorage
+        if (Array.isArray(parsed) && parsed.length >= 10 && !parsed[0]?.url?.includes('unsplash.com')) {
+          return parsed;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    localStorage.setItem('pixel_romance_memories_v4', JSON.stringify(INITIAL_MEMORIES));
     return INITIAL_MEMORIES;
   });
 
@@ -77,7 +88,7 @@ export default function App() {
   const handleAddMemory = (newMem: PhotoMemory) => {
     const updated = [newMem, ...memories];
     setMemories(updated);
-    localStorage.setItem('pixel_romance_memories_v3', JSON.stringify(updated));
+    localStorage.setItem('pixel_romance_memories_v4', JSON.stringify(updated));
   };
 
   // Add custom flower
@@ -206,6 +217,10 @@ export default function App() {
 
             {currentTab === 'clicker' && (
               <KissClicker onBack={() => setCurrentTab('home')} />
+            )}
+
+            {currentTab === 'cookie' && (
+              <FortuneCookie onBack={() => setCurrentTab('home')} />
             )}
 
             {currentTab === 'distance' && (

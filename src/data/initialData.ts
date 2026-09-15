@@ -58,31 +58,64 @@ export const JOKE_QUESTIONS: JokeQuestion[] = [
 
 export const INITIAL_MEMORIES: PhotoMemory[] = [
   {
-    id: 'mem-1',
-    url: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80',
-    title: 'Where It All Began ⛏️✨',
-    date: 'Over a year ago',
-    caption: 'Randomly joining a mining game world and finding you playing all by yourself. Little did I know that day would change my entire world forever.',
-    tag: 'Day One 🎮',
-    likes: 999,
+    id: 'mem-ss00',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss00.jpg',
   },
   {
-    id: 'mem-2',
-    url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80',
-    title: 'My Favorite Player 2 (And Sidekick!) 🕹️',
-    date: 'Every gaming session',
-    caption: 'Still laughing about beating you in arm wrestling in GTA! And don\'t forget me carrying you through Elden Ring and you being my cute sidekick in that game and others. But teasing aside, you will always be my absolute favorite Player 2, and playing by your side is my favorite place to be in the whole world.',
-    tag: 'Player 1 & 2 🦆💚🐸',
-    likes: 215,
+    id: 'mem-ss01',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss01.jpg',
   },
   {
-    id: 'mem-3',
-    url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80',
-    title: 'China 🇨🇳 to U.S.A 🇺🇸: Talking for Hours 🌌',
-    date: 'Every single night',
-    caption: 'Thousands of miles apart, but when I hear you talk and laugh for hours, it feels like there is zero distance between us. Happy Birthday, Tea!',
-    tag: 'Endless Calls 💖',
-    likes: 777,
+    id: 'mem-ss02',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss02.jpg',
+  },
+  {
+    id: 'mem-ss03',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss03.jpg',
+  },
+  {
+    id: 'mem-ss04',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss04.jpg',
+  },
+  {
+    id: 'mem-ss05',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss05.jpg',
+  },
+  {
+    id: 'mem-ss06',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss06.jpg',
+  },
+  {
+    id: 'mem-ss07',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss07.jpg',
+  },
+  {
+    id: 'mem-ss08',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss08.jpg',
+  },
+  {
+    id: 'mem-ss09',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss09.jpg',
+  },
+  {
+    id: 'mem-ss10',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss10.jpg',
+  },
+  {
+    id: 'mem-ss11',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss11.jpg',
+  },
+  {
+    id: 'mem-ss12',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss12.jpg',
+  },
+  {
+    id: 'mem-ss13',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss13.jpg',
+  },
+  {
+    id: 'mem-ss14',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss14.jpg',
   },
 ];
 

@@ -90,12 +90,12 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
         </div>
       </div>
 
-      {/* Highlights Grid: Kiss Clicker, Love Distance Map & Couple Wrapped */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {/* Highlights Grid: Kiss Clicker, Fortune Cookie, Love Distance Map & Couple Wrapped */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Special Feature 1: Pixel Controller ("Kiss Clicker") */}
-        <div className="bg-linear-to-r from-pink-200 via-rose-100 to-pink-200 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-linear-to-r from-pink-200 via-rose-100 to-pink-200 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-3 border-pink-950 overflow-hidden pixel-shadow bg-pink-100 shrink-0">
+            <div className="w-14 h-14 rounded-2xl border-3 border-pink-950 overflow-hidden pixel-shadow bg-pink-100 shrink-0">
               <img
                 src={DUCK_FROG_ICON}
                 alt="Cute girl frog and boy duck"
@@ -135,10 +135,51 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
           </button>
         </div>
 
-        {/* Special Feature 2: Love Distance Map Button */}
-        <div className="bg-linear-to-r from-sky-100 via-pink-100 to-sky-100 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+        {/* Special Feature 2: Authentic Chinese Fortune Cookie */}
+        <div className="bg-linear-to-r from-amber-100 via-yellow-50 to-amber-100 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-3 border-sky-950 bg-sky-200 flex flex-col items-center justify-center pixel-shadow shrink-0 text-center p-1">
+            <div className="w-14 h-14 rounded-2xl border-3 border-amber-950 overflow-hidden pixel-shadow bg-amber-100 shrink-0 flex items-center justify-center">
+              <img
+                src="https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/cookie_closed.jpg"
+                alt="Fortune cookie"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="font-pixel text-[9px] bg-amber-600 text-white px-1.5 py-0.5 rounded border border-amber-950">
+                  MINI-GAME
+                </span>
+                <span className="text-[11px]">🥠✨</span>
+              </div>
+              <h3 className="font-pixel text-xs sm:text-sm text-pink-950 font-bold">
+                FORTUNE COOKIE
+              </h3>
+              <p className="text-[10px] text-pink-800 leading-tight">
+                Authentic Chinese cookies with funny fortunes & destiny slips!
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="main-fortune-cookie-btn"
+            onClick={() => {
+              sounds.playBlip(730);
+              onSelectTab('cookie');
+            }}
+            className="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-pixel text-xs rounded-xl border-3 border-pink-950 pixel-button flex items-center justify-center gap-1.5 cursor-pointer group"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-white group-hover:rotate-12 transition-transform" />
+            <span>CRACK COOKIE</span>
+          </button>
+        </div>
+
+        {/* Special Feature 3: Love Distance Map Button */}
+        <div className="bg-linear-to-r from-sky-100 via-pink-100 to-sky-100 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 flex flex-col justify-between relative overflow-hidden">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-14 h-14 rounded-2xl border-3 border-sky-950 bg-sky-200 flex flex-col items-center justify-center pixel-shadow shrink-0 text-center p-1">
               <span className="text-xl">🌏</span>
               <span className="font-pixel text-[7px] text-sky-950 font-bold">11,438 KM</span>
             </div>
@@ -172,10 +213,10 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
           </button>
         </div>
 
-        {/* Special Feature 3: Couple Wrapped (Steam & Movie Recap) */}
-        <div className="bg-linear-to-r from-purple-100 via-pink-100 to-purple-100 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+        {/* Special Feature 4: Couple Wrapped (Steam & Movie Recap) */}
+        <div className="bg-linear-to-r from-purple-100 via-pink-100 to-purple-100 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-3 border-purple-950 bg-purple-200 flex flex-col items-center justify-center pixel-shadow shrink-0 text-center p-1">
+            <div className="w-14 h-14 rounded-2xl border-3 border-purple-950 bg-purple-200 flex flex-col items-center justify-center pixel-shadow shrink-0 text-center p-1">
               <span className="text-xl">🎮</span>
               <span className="font-pixel text-[7px] text-purple-950 font-bold">960+ HRS</span>
             </div>

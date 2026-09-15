@@ -18,11 +18,28 @@ import { INITIAL_CLICKER_UPGRADES } from '../data/initialData';
 import { ClickerUpgrade } from '../types';
 import { sounds } from '../utils/audio';
 
-const DUCK_FROG_DEFAULT = '/src/assets/images/duck_frog_pixel_1789436520130.jpg';
-const DUCK_FROG_KISS = '/src/assets/images/duck_frog_kiss_1789436531760.jpg';
+export function resolveImageUrl(url: string): string {
+  if (!url) return url;
+  if (url.includes('github.com/') && url.includes('/blob/')) {
+    return url.replace('github.com/', 'raw.githubusercontent.com/').replace('/blob/', '/');
+  }
+  return url;
+}
+
+// User specified images for Kiss Clicker:
+// Not clicked: duck_normal2.png
+const DUCK_NORMAL_URL = 'https://github.com/markgarcia50607-del/tea-site-images/blob/c9181b5c09cee94e96d35212c92f483123c01fd9/duck_normal2.png';
+// Clicked: duck_blushing.jpg
+const DUCK_BLUSHING_URL = 'https://github.com/markgarcia50607-del/tea-site-images/blob/8c1e34279d24faaf978204142d738ddfebab3643/duck_blushing.jpg';
+// Unlocked reward image: frog_toy.jpg
+const FROG_TOY_URL = 'https://github.com/markgarcia50607-del/tea-site-images/blob/07b7826f4cc86d8a6c5fc292ba3b5b190c2ab313/frog_toy.jpg';
+
+// Local fallbacks in case GitHub repository is set to private
+const DUCK_FALLBACK = '/src/assets/images/duck_frog_pixel_1789436520130.jpg';
+const KISS_FALLBACK = '/src/assets/images/duck_frog_kiss_1789436531760.jpg';
 
 // Milestone required to unlock the secret photo
-const UNLOCK_KISS_THRESHOLD = 20000;
+const UNLOCK_KISS_THRESHOLD = 40000;
 
 interface FloatingHeart {
   id: number;
@@ -51,12 +68,13 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
     return saved ? JSON.parse(saved) : INITIAL_CLICKER_UPGRADES;
   });
 
-  // Unlockable secret image state (bony can replace this anytime!)
+  // Unlockable secret image state (default: frog_toy requested by user)
   const [secretImageUrl, setSecretImageUrl] = useState<string>(() => {
-    return (
-      localStorage.getItem('kiss_clicker_secret_image') ||
-      'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1000&q=80'
-    );
+    const saved = localStorage.getItem('kiss_clicker_secret_image');
+    if (!saved || saved.includes('unsplash.com')) {
+      return FROG_TOY_URL;
+    }
+    return saved;
   });
 
   const [showSecretModal, setShowSecretModal] = useState(false);
@@ -190,9 +208,10 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
   // Save new secret photo URL
   const handleSavePhotoUrl = (urlToSave: string) => {
     if (!urlToSave.trim()) return;
+    const resolved = resolveImageUrl(urlToSave.trim());
     sounds.playVictory();
-    setSecretImageUrl(urlToSave);
-    localStorage.setItem('kiss_clicker_secret_image', urlToSave);
+    setSecretImageUrl(resolved);
+    localStorage.setItem('kiss_clicker_secret_image', resolved);
     setIsEditingPhoto(false);
   };
 
@@ -309,9 +328,16 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
               {/* Image art showing the characters */}
               <div className="w-full h-full rounded-2xl border-4 border-pink-950 overflow-hidden pixel-shadow-lg bg-pink-50 relative">
                 <img
-                  src={isKissing ? DUCK_FROG_KISS : DUCK_FROG_DEFAULT}
-                  alt="Cute girl frog and boy duck couple"
+                  src={isKissing ? resolveImageUrl(DUCK_BLUSHING_URL) : resolveImageUrl(DUCK_NORMAL_URL)}
+                  alt="Cute duck clicker"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    const fallback = isKissing ? KISS_FALLBACK : DUCK_FALLBACK;
+                    if (target.src !== fallback) {
+                      target.src = fallback;
+                    }
+                  }}
                   className={`w-full h-full object-cover transition-transform duration-150 ${
                     isKissing ? 'scale-105' : 'group-hover:scale-102'
                   }`}
@@ -373,7 +399,7 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
                   </h3>
                   <p className="text-[10px] text-pink-700">
                     {isUnlocked
-                      ? 'You reached 20,000 kisses! Click to view your special photo memory.'
+                      ? `You reached ${UNLOCK_KISS_THRESHOLD.toLocaleString()} kisses! Click to view your special photo memory.`
                       : `Earn ${UNLOCK_KISS_THRESHOLD.toLocaleString()} total kisses to reveal a secret photo!`
                     }
                   </p>
@@ -417,9 +443,15 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
                 >
                   <div className="w-full max-w-sm h-52 sm:h-64 rounded-lg overflow-hidden border-2 border-pink-950 relative pixel-shadow-sm">
                     <img
-                      src={secretImageUrl}
+                      src={resolveImageUrl(secretImageUrl)}
                       alt="Secret Unlocked Memory"
                       referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        if (target.src !== KISS_FALLBACK) {
+                          target.src = KISS_FALLBACK;
+                        }
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-pink-900/20 group-hover:bg-pink-900/10 transition-colors flex items-end justify-center pb-3">
@@ -548,7 +580,7 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
             <div className="text-center mb-4">
               <div className="inline-flex items-center gap-1 text-xs font-pixel text-pink-600 bg-pink-100 px-3 py-1 rounded-full border border-pink-300 mb-1">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>300+ KISSES UNLOCKED</span>
+                <span>{UNLOCK_KISS_THRESHOLD.toLocaleString()}+ KISSES UNLOCKED</span>
               </div>
               <h3 className="font-pixel text-lg text-pink-950 font-bold">
                 Tea & bony's Secret Treasure 💖
@@ -559,9 +591,15 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
             <div className="bg-white p-3.5 pb-5 rounded-xl border-3 border-pink-950 pixel-shadow-md">
               <div className="w-full h-64 sm:h-80 rounded-lg overflow-hidden border border-gray-300 bg-black">
                 <img
-                  src={secretImageUrl}
+                  src={resolveImageUrl(secretImageUrl)}
                   alt="Unlocked Secret Couple Memory"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (target.src !== KISS_FALLBACK) {
+                      target.src = KISS_FALLBACK;
+                    }
+                  }}
                   className="w-full h-full object-cover"
                 />
               </div>

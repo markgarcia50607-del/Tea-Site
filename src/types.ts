@@ -6,7 +6,8 @@ export type HubTab =
   | 'letters'
   | 'clicker'
   | 'distance'
-  | 'recap';
+  | 'recap'
+  | 'cookie';
 
 export type JokeTrickType = 'runaway' | 'growth' | 'teleport' | 'riddle' | 'ultimate_choice';
 
@@ -28,11 +29,11 @@ export interface JokeQuestion {
 export interface PhotoMemory {
   id: string;
   url: string;
-  title: string;
-  date: string;
-  caption: string;
-  tag: string;
-  likes: number;
+  title?: string;
+  date?: string;
+  caption?: string;
+  tag?: string;
+  likes?: number;
 }
 
 export interface FlowerItem {
