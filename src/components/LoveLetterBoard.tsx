@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, Heart, Plus, Edit2, Check, X, Pin, Sparkles, Trash2 } from 'lucide-react';
 import { StickyNote, RelationshipConfig } from '../types';
 import { sounds } from '../utils/audio';
+import { DuckEasterEgg } from './DuckEasterEgg';
 
 interface LoveLetterBoardProps {
   config: RelationshipConfig;
@@ -24,20 +25,20 @@ export const LoveLetterBoard: React.FC<LoveLetterBoardProps> = ({
   // Default letter text
   const [letterContent, setLetterContent] = useState<string>(() => {
     return localStorage.getItem('pixel_romance_letter_v2') ||
-`Happy Birthday, my sweet Tea! 🎂🎈
+`生日快乐，我最甜的 Tea！🎂🎈
 
-Over a year ago, my entire universe changed in the most unexpected way. I was wandering through VR and randomly decided to join that mining world—and there you were, mining away all by yourself. Looking back, loading into that world was the luckiest moment of my entire life.
+一年多以前，我的整个世界以最意想不到的方式改变了。那时我正漫无目的地在 VR 里溜达，顺手进了一座矿井世界，结果就看见你一个人在那里默默地挖矿。现在回想起来，加载进那个世界是我这辈子最幸运的时刻。
 
-What started as random mining turned into late nights, endless laughs, and becoming each other's best friends. I fell so deeply in love with hearing you talk for hours and hours. Whether we are tackling co-op games together, surviving worlds, farming in Stardew, watching movies, or just talking late into the night across the ocean, every single second with you is pure happiness.
+从最初偶遇的挖矿开始，我们渐渐习惯了聊到深夜、开怀大笑，成为了彼此最好的朋友。我深深地迷上了听你连续几个小时唠唠叨叨。无论是起玩游戏、在虚拟世界里求生、在《星露谷物语》里种田、一起看电影，还是隔着大洋聊到深夜，只要和你在一起，每一分每一秒都是纯粹的快乐。
 
-I love playing games with you, teasing you (especially about arm wrestling in GTA or carrying you as my favorite sidekick!), even when you playfully tell me you're going to "cut my head off" (my favorite threat from the cutest girl alive!). And I promise, when we finally sit across from each other in person, I am going to buy you the biggest, sweetest mountain of corn you have ever seen. 🌽
+我喜欢和你一起打游戏、逗你玩，甚至在 GTA 里扳手腕赢你——哪怕你总是威胁要“砍下我的脑袋”（这绝对是世界上最可爱女孩发出的最招人喜欢的威胁！）。我向你保证，等我们终于面对面坐在一起的那一天，我一定要给你买一座你这辈子见过的最大、最甜的玉米山！🌽
 
-Being in a long distance relationship between China and U.S.A isn't always easy, but loving you is the easiest thing I have ever done. 11,400 kilometers can never diminish how much you mean to me. You are my best friend, my player two, and the queen of my heart.
+在美中之间谈这场异国异地恋并不容易，但爱你却是我做过最自然、最轻松的事。11,400 公里的距离，永远无法减少你在我心中的分量。你是我最好的朋友、我的 2 号玩家，也是我心中的女王。
 
-Happy Birthday, Tea. I love you to infinity and beyond!
+生日快乐，Tea。我爱你，直到宇宙的尽头！
 
-Forever and always your silly duck,
-bony 🦆💚🐸`;
+永远属于你的傻小鸭，
+bony`;
   });
 
   // New sticky note modal
@@ -123,24 +124,32 @@ bony 🦆💚🐸`;
       {/* Sealed Envelope / Unfolded Letter Section */}
       <div className="bg-pink-50 border-4 border-pink-900 rounded-xl pixel-shadow-lg p-6 text-center">
         {!isLetterOpen ? (
-          /* Sealed Pixel Envelope */
-          <div className="max-w-md mx-auto py-6 space-y-4">
-            <div
-              id="open-envelope-btn"
-              onClick={handleToggleLetter}
-              className="w-48 h-36 bg-pink-200 border-4 border-pink-900 rounded-lg mx-auto flex flex-col items-center justify-center pixel-shadow-lg cursor-pointer hover:scale-105 transition-transform group relative"
-            >
-              {/* Envelope flap triangle */}
-              <div className="w-0 h-0 border-l-[70px] border-l-transparent border-r-[70px] border-r-transparent border-t-[50px] border-t-pink-300 absolute top-0" />
+          /* Sealed Pixel Envelope & Easter Egg Duck */
+          <div className="max-w-xl mx-auto py-6 space-y-5">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
+              {/* Envelope */}
+              <div
+                id="open-envelope-btn"
+                onClick={handleToggleLetter}
+                className="w-48 h-36 bg-pink-200 border-4 border-pink-900 rounded-lg flex flex-col items-center justify-center pixel-shadow-lg cursor-pointer hover:scale-105 transition-transform group relative shrink-0"
+              >
+                {/* Envelope flap triangle */}
+                <div className="w-0 h-0 border-l-[70px] border-l-transparent border-r-[70px] border-r-transparent border-t-[50px] border-t-pink-300 absolute top-0" />
 
-              {/* Heart Wax Seal */}
-              <div className="w-12 h-12 bg-rose-600 rounded-full border-2 border-pink-950 flex items-center justify-center text-white z-10 group-hover:scale-110 transition-transform pixel-shadow-sm">
-                <Heart className="w-6 h-6 fill-white" />
+                {/* Heart Wax Seal */}
+                <div className="w-12 h-12 bg-rose-600 rounded-full border-2 border-pink-950 flex items-center justify-center text-white z-10 group-hover:scale-110 transition-transform pixel-shadow-sm">
+                  <Heart className="w-6 h-6 fill-white" />
+                </div>
+
+                <span className="font-pixel text-[11px] text-pink-900 mt-4 z-10">
+                  FOR {config.partnerName.toUpperCase()}
+                </span>
               </div>
 
-              <span className="font-pixel text-[11px] text-pink-900 mt-4 z-10">
-                FOR {config.partnerName.toUpperCase()}
-              </span>
+              {/* Bony's Easter Egg Duck */}
+              <div className="flex flex-col items-center justify-center bg-pink-100/80 p-3 rounded-2xl border-2 border-dashed border-pink-300 pixel-shadow-sm">
+                <DuckEasterEgg size="md" />
+              </div>
             </div>
 
             <div>
@@ -148,7 +157,7 @@ bony 🦆💚🐸`;
                 A SPECIAL DIGITAL LOVE LETTER
               </h2>
               <p className="text-xs text-pink-700">
-                Sealed with a wax pixel heart. Click the envelope to break the seal and read! 💌
+                Sealed with a wax pixel heart. Click the envelope to break the seal and read! (And don't forget to tap bony! 🦆) 💌
               </p>
             </div>
           </div>
@@ -203,11 +212,27 @@ bony 🦆💚🐸`;
                   {letterContent}
                 </p>
 
+                {/* Interactive Easter Egg Duck in Letter */}
+                <div className="my-2 p-3 bg-amber-100/80 rounded-xl border-2 border-dashed border-amber-300 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <DuckEasterEgg size="sm" showSubtitle={false} />
+                    <div className="text-left">
+                      <span className="font-pixel text-xs text-amber-950 block font-bold">
+                        bony's Easter Egg 🦆✨
+                      </span>
+                      <span className="text-[11px] text-amber-800">
+                        Tap the silly duck for quacks, kisses & slurps!
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-xl hidden sm:inline">💚🐸</span>
+                </div>
+
                 <div className="pt-4 border-t border-dashed border-amber-300 flex items-center justify-between text-xs text-amber-700 font-pixel">
                   <span>Duck & Frog Certified Romance 💚🦆🐸</span>
                   <button
                     onClick={handleToggleLetter}
-                    className="text-amber-900 underline hover:text-amber-950"
+                    className="text-amber-900 underline hover:text-amber-950 cursor-pointer"
                   >
                     Fold envelope back
                   </button>

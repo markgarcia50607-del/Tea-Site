@@ -265,7 +265,9 @@ export const LoveDistanceMap: React.FC<LoveDistanceMapProps> = ({ onBack }) => {
         </h3>
 
         <p className="text-xs sm:text-sm text-pink-900 leading-relaxed font-rounded">
-          "People say long distance is hard, and it is—wishing I could cook for you, hand you a cup of warm tea, give you your favorite sweet corn, or hold your hand while you beat impossible games. But every second spent waiting for you is worth it. Meeting you randomly in that mining world was the greatest coincidence of my life. From Mexico to China, my heart chose you, Tea. One day soon, the map will say 0 km, and I won't let go of you."
+          "人家都说异地恋难，也确实难——我总是想给你做顿饭、递上一杯热茶、拿你最爱的甜玉米给你，或者在你攻克那些超高难度的游戏时牵着你的手。但为了你，每一秒的等待都无比值得。
+
+能在那个矿井世界里偶然遇到你，是我这辈子最美好的意外。从墨西哥到中国，我的心选择了你，Tea。不久的将来，我们之间的地图距离终会变成 0 公里，到那时，我就再也不放手了。"
         </p>
 
         <div className="text-right text-xs font-pixel text-pink-700">
