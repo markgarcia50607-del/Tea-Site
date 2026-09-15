@@ -1,0 +1,6 @@
+{
+  "name": "Pink Pixel Romance",
+  "description": "An interactive pink pixel romantic adventure with trick love questions, love stopwatch, photo album, blooming bouquet with love notes, love letter board, and a Duck & Frog Kiss Clicker mini-game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

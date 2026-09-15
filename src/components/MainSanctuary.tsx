@@ -1,0 +1,358 @@
+import React, { useState } from 'react';
+import {
+  Clock,
+  Image as ImageIcon,
+  Flower2,
+  Mail,
+  Gamepad2,
+  Heart,
+  Sparkles,
+  Star,
+  Globe2,
+  Film,
+  Trophy,
+} from 'lucide-react';
+import { HubTab, RelationshipConfig } from '../types';
+import { sounds } from '../utils/audio';
+
+const DUCK_FROG_ICON = '/src/assets/images/duck_frog_pixel_1789436520130.jpg';
+
+interface MainSanctuaryProps {
+  config: RelationshipConfig;
+  memoriesCount: number;
+  flowersCount: number;
+  stickyNotesCount: number;
+  onSelectTab: (tab: HubTab) => void;
+}
+
+export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
+  config,
+  memoriesCount,
+  flowersCount,
+  stickyNotesCount,
+  onSelectTab,
+}) => {
+  // Fun random love quote tailored for Tea and bony
+  const LOVE_WHISPERS = [
+    "Happy Birthday Tea! 🎂 You make my heart do retro 8-bit flips every single day!",
+    "Randomly joining that VRChat mining world was the luckiest day of my life. ⛏️✨",
+    "I promise bony's kisses are 1,000,000x sweeter than corn! 🌽💋",
+    "Please don't cut my head off today... my neck belongs to you! 🪓🦆💚🐸",
+    "11,438 km between China and U.S.A, but 0 km between our hearts. 🌏✈️",
+    "Conquering games side-by-side with you is my absolute favorite thing in the world! ⚔️👑",
+  ];
+
+  const [whisperIdx, setWhisperIdx] = useState(0);
+
+  const handleNextWhisper = () => {
+    sounds.playBlip(700);
+    setWhisperIdx((prev) => (prev + 1) % LOVE_WHISPERS.length);
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-8 pb-12 animate-in fade-in">
+      {/* Welcome Romantic Hero Banner */}
+      <div className="bg-pink-50 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-6 sm:p-8 text-center relative overflow-hidden">
+        {/* Floating background decorative pixel glyphs */}
+        <div className="absolute top-3 left-4 text-xl opacity-30 select-none">💖</div>
+        <div className="absolute top-4 right-6 text-xl opacity-30 select-none">🎂</div>
+        <div className="absolute bottom-3 left-8 text-xl opacity-30 select-none">🌸</div>
+        <div className="absolute bottom-4 right-8 text-xl opacity-30 select-none">🦆💚🐸</div>
+
+        <div className="inline-flex items-center gap-1.5 bg-rose-200 border-2 border-pink-900 px-3 py-1 rounded-full text-xs font-pixel text-pink-950 mb-3 pixel-shadow-sm">
+          <Sparkles className="w-3.5 h-3.5 text-rose-600" />
+          <span>HAPPY BIRTHDAY TEA! 🎂🎈</span>
+        </div>
+
+        <h1 className="font-pixel text-xl sm:text-3xl text-pink-950 font-bold tracking-tight mb-2">
+          TEA & BONY'S PIXEL WORLD
+        </h1>
+
+        <p className="text-sm sm:text-base text-pink-800 font-medium max-w-xl mx-auto mb-5">
+          Happy Birthday, my sweet <span className="font-bold text-pink-950 underline decoration-pink-400">Tea</span>! Over 215 days together, from a random VRChat mining world to endless nights of gaming and laughter. Every single line of code here was built for you!
+        </p>
+
+        {/* Romantic Whisper Widget */}
+        <div
+          id="whisper-banner-btn"
+          onClick={handleNextWhisper}
+          className="bg-white/90 border-2 border-pink-400 rounded-xl p-3.5 max-w-lg mx-auto flex items-center justify-between gap-3 cursor-pointer hover:bg-pink-100/80 transition-colors pixel-shadow-sm"
+        >
+          <div className="flex items-center gap-2 text-left">
+            <Heart className="w-4 h-4 text-rose-500 fill-rose-500 shrink-0 animate-pulse" />
+            <span className="text-xs text-pink-950 font-medium italic">
+              "{LOVE_WHISPERS[whisperIdx]}"
+            </span>
+          </div>
+          <span className="text-[10px] font-pixel text-pink-600 shrink-0">
+            Next ↻
+          </span>
+        </div>
+      </div>
+
+      {/* Highlights Grid: Kiss Clicker, Love Distance Map & Couple Wrapped */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Special Feature 1: Pixel Controller ("Kiss Clicker") */}
+        <div className="bg-linear-to-r from-pink-200 via-rose-100 to-pink-200 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-3 border-pink-950 overflow-hidden pixel-shadow bg-pink-100 shrink-0">
+              <img
+                src={DUCK_FROG_ICON}
+                alt="Cute girl frog and boy duck"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="font-pixel text-[9px] bg-rose-600 text-white px-1.5 py-0.5 rounded border border-pink-950">
+                  MINI-GAME
+                </span>
+                <span className="font-pixel text-[11px] text-pink-800">
+                  🦆💚🐸
+                </span>
+              </div>
+              <h3 className="font-pixel text-xs sm:text-sm text-pink-950 font-bold">
+                KISS CLICKER
+              </h3>
+              <p className="text-[10px] text-pink-800 leading-tight">
+                Tap froggy Tea to kiss duck bony! Unlock secret photo!
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="main-kiss-clicker-btn"
+            onClick={() => {
+              sounds.playBlip(750);
+              onSelectTab('clicker');
+            }}
+            className="w-full py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-pixel text-xs rounded-xl border-3 border-pink-950 pixel-button flex items-center justify-center gap-1.5 cursor-pointer group"
+          >
+            <Gamepad2 className="w-3.5 h-3.5 text-white group-hover:rotate-12 transition-transform" />
+            <span>PLAY CLICKER</span>
+          </button>
+        </div>
+
+        {/* Special Feature 2: Love Distance Map Button */}
+        <div className="bg-linear-to-r from-sky-100 via-pink-100 to-sky-100 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-3 border-sky-950 bg-sky-200 flex flex-col items-center justify-center pixel-shadow shrink-0 text-center p-1">
+              <span className="text-xl">🌏</span>
+              <span className="font-pixel text-[7px] text-sky-950 font-bold">11,438 KM</span>
+            </div>
+
+            <div>
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="font-pixel text-[9px] bg-sky-600 text-white px-1.5 py-0.5 rounded border border-sky-950">
+                  DISTANCE
+                </span>
+                <span className="text-[10px]">🇨🇳 ✈️ 🇺🇸</span>
+              </div>
+              <h3 className="font-pixel text-xs sm:text-sm text-pink-950 font-bold">
+                DISTANCE MAP
+              </h3>
+              <p className="text-[10px] text-pink-800 leading-tight">
+                China ➔ U.S.A: dual live clocks & flight route.
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="main-distance-map-btn"
+            onClick={() => {
+              sounds.playBlip(720);
+              onSelectTab('distance');
+            }}
+            className="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-pixel text-xs rounded-xl border-3 border-pink-950 pixel-button flex items-center justify-center gap-1.5 cursor-pointer group"
+          >
+            <Globe2 className="w-3.5 h-3.5 text-white group-hover:rotate-12 transition-transform" />
+            <span>VIEW MAP</span>
+          </button>
+        </div>
+
+        {/* Special Feature 3: Couple Wrapped (Steam & Movie Recap) */}
+        <div className="bg-linear-to-r from-purple-100 via-pink-100 to-purple-100 border-4 border-pink-900 rounded-2xl pixel-shadow-lg p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-3 border-purple-950 bg-purple-200 flex flex-col items-center justify-center pixel-shadow shrink-0 text-center p-1">
+              <span className="text-xl">🎮</span>
+              <span className="font-pixel text-[7px] text-purple-950 font-bold">960+ HRS</span>
+            </div>
+
+            <div>
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="font-pixel text-[9px] bg-purple-600 text-white px-1.5 py-0.5 rounded border border-purple-950">
+                  RECAP
+                </span>
+                <span className="font-pixel text-[9px] text-purple-900">STEAM & MOVIES</span>
+              </div>
+              <h3 className="font-pixel text-xs sm:text-sm text-pink-950 font-bold">
+                COUPLE WRAPPED
+              </h3>
+              <p className="text-[10px] text-pink-800 leading-tight">
+                12 Games played, hours logged, & 5/5 movie date reviews!
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="main-wrapped-recap-btn"
+            onClick={() => {
+              sounds.playBlip(740);
+              onSelectTab('recap');
+            }}
+            className="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-pixel text-xs rounded-xl border-3 border-pink-950 pixel-button flex items-center justify-center gap-1.5 cursor-pointer group"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-white group-hover:rotate-12 transition-transform" />
+            <span>OPEN WRAPPED</span>
+          </button>
+        </div>
+      </div>
+
+      {/* The 4 Big Squares Grid requested by user */}
+      <div>
+        <div className="flex items-center gap-2 mb-4">
+          <Star className="w-4 h-4 text-pink-700 fill-pink-500" />
+          <h2 className="font-pixel text-sm sm:text-base text-pink-950 font-bold">
+            OUR ROMANTIC CHAPTERS
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {/* Big Square 1: Timer Together */}
+          <button
+            id="hub-square-timer"
+            onClick={() => {
+              sounds.playBlip(600);
+              onSelectTab('timer');
+            }}
+            className="bg-pink-50 hover:bg-pink-100 border-4 border-pink-900 rounded-2xl p-6 sm:p-8 pixel-shadow-lg text-left transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between group min-h-[200px]"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-14 h-14 bg-pink-200 rounded-xl border-3 border-pink-950 flex items-center justify-center pixel-shadow-sm group-hover:scale-110 transition-transform">
+                  <Clock className="w-7 h-7 text-pink-900" />
+                </div>
+                <span className="font-pixel text-[10px] bg-pink-200 text-pink-900 px-2.5 py-1 rounded border border-pink-800">
+                  REAL-TIME
+                </span>
+              </div>
+
+              <h3 className="font-pixel text-base sm:text-lg text-pink-950 font-bold mb-2">
+                TIME TOGETHER STOPWATCH
+              </h3>
+              <p className="text-xs text-pink-700 font-medium leading-relaxed">
+                Watch every single second, minute, and day tick by since we first fell in love, complete with milestone trophies!
+              </p>
+            </div>
+
+            <div className="mt-4 pt-3 border-t-2 border-dashed border-pink-200 flex items-center justify-between text-xs font-pixel text-pink-800">
+              <span>View Stopwatch →</span>
+              <Heart className="w-4 h-4 text-pink-500 fill-pink-400 group-hover:animate-ping" />
+            </div>
+          </button>
+
+          {/* Big Square 2: Shared Memories Album */}
+          <button
+            id="hub-square-album"
+            onClick={() => {
+              sounds.playBlip(650);
+              onSelectTab('album');
+            }}
+            className="bg-pink-50 hover:bg-pink-100 border-4 border-pink-900 rounded-2xl p-6 sm:p-8 pixel-shadow-lg text-left transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between group min-h-[200px]"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-14 h-14 bg-amber-100 rounded-xl border-3 border-pink-950 flex items-center justify-center pixel-shadow-sm group-hover:scale-110 transition-transform">
+                  <ImageIcon className="w-7 h-7 text-amber-900" />
+                </div>
+                <span className="font-pixel text-[10px] bg-amber-200 text-amber-900 px-2.5 py-1 rounded border border-amber-800">
+                  {memoriesCount} PHOTOS
+                </span>
+              </div>
+
+              <h3 className="font-pixel text-base sm:text-lg text-pink-950 font-bold mb-2">
+                SHARED MEMORIES ALBUM
+              </h3>
+              <p className="text-xs text-pink-700 font-medium leading-relaxed">
+                Polaroid snapshots of our cutest dates, laughs, and adventures. Upload and preserve your own favorite moments!
+              </p>
+            </div>
+
+            <div className="mt-4 pt-3 border-t-2 border-dashed border-pink-200 flex items-center justify-between text-xs font-pixel text-pink-800">
+              <span>Open Photo Album →</span>
+              <Sparkles className="w-4 h-4 text-amber-500" />
+            </div>
+          </button>
+
+          {/* Big Square 3: Bouquet of Flowers */}
+          <button
+            id="hub-square-bouquet"
+            onClick={() => {
+              sounds.playBlip(700);
+              onSelectTab('bouquet');
+            }}
+            className="bg-pink-50 hover:bg-pink-100 border-4 border-pink-900 rounded-2xl p-6 sm:p-8 pixel-shadow-lg text-left transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between group min-h-[200px]"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-14 h-14 bg-rose-100 rounded-xl border-3 border-pink-950 flex items-center justify-center pixel-shadow-sm group-hover:scale-110 transition-transform">
+                  <Flower2 className="w-7 h-7 text-rose-600" />
+                </div>
+                <span className="font-pixel text-[10px] bg-rose-200 text-rose-900 px-2.5 py-1 rounded border border-rose-800">
+                  {flowersCount} BLOOMS
+                </span>
+              </div>
+
+              <h3 className="font-pixel text-base sm:text-lg text-pink-950 font-bold mb-2">
+                BOUQUET & LOVE NOTES
+              </h3>
+              <p className="text-xs text-pink-700 font-medium leading-relaxed">
+                An eternal pixel bouquet! Tap blooming flowers to reveal secret love messages and redeemable romantic coupons.
+              </p>
+            </div>
+
+            <div className="mt-4 pt-3 border-t-2 border-dashed border-pink-200 flex items-center justify-between text-xs font-pixel text-pink-800">
+              <span>Visit Garden →</span>
+              <span className="text-sm">🌸</span>
+            </div>
+          </button>
+
+          {/* Big Square 4: Shared Digital Love Letter Board */}
+          <button
+            id="hub-square-letters"
+            onClick={() => {
+              sounds.playBlip(750);
+              onSelectTab('letters');
+            }}
+            className="bg-pink-50 hover:bg-pink-100 border-4 border-pink-900 rounded-2xl p-6 sm:p-8 pixel-shadow-lg text-left transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between group min-h-[200px]"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-14 h-14 bg-purple-100 rounded-xl border-3 border-pink-950 flex items-center justify-center pixel-shadow-sm group-hover:scale-110 transition-transform">
+                  <Mail className="w-7 h-7 text-purple-900" />
+                </div>
+                <span className="font-pixel text-[10px] bg-purple-200 text-purple-900 px-2.5 py-1 rounded border border-purple-800">
+                  {stickyNotesCount} NOTES
+                </span>
+              </div>
+
+              <h3 className="font-pixel text-base sm:text-lg text-pink-950 font-bold mb-2">
+                DIGITAL LOVE LETTER & BOARD
+              </h3>
+              <p className="text-xs text-pink-700 font-medium leading-relaxed">
+                An unfolded wax-sealed love letter from your boyfriend, plus a shared pinboard for sticky notes and sweet memos.
+              </p>
+            </div>
+
+            <div className="mt-4 pt-3 border-t-2 border-dashed border-pink-200 flex items-center justify-between text-xs font-pixel text-pink-800">
+              <span>Open Letter Board →</span>
+              <span className="text-sm">💌</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

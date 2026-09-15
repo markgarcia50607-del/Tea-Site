@@ -1,0 +1,396 @@
+import React, { useState } from 'react';
+import { Mail, Heart, Plus, Edit2, Check, X, Pin, Sparkles, Trash2 } from 'lucide-react';
+import { StickyNote, RelationshipConfig } from '../types';
+import { sounds } from '../utils/audio';
+
+interface LoveLetterBoardProps {
+  config: RelationshipConfig;
+  stickyNotes: StickyNote[];
+  onAddStickyNote: (note: StickyNote) => void;
+  onDeleteStickyNote: (id: string) => void;
+  onBack: () => void;
+}
+
+export const LoveLetterBoard: React.FC<LoveLetterBoardProps> = ({
+  config,
+  stickyNotes,
+  onAddStickyNote,
+  onDeleteStickyNote,
+  onBack,
+}) => {
+  const [isLetterOpen, setIsLetterOpen] = useState(false);
+  const [isEditingLetter, setIsEditingLetter] = useState(false);
+
+  // Default letter text
+  const [letterContent, setLetterContent] = useState<string>(() => {
+    return localStorage.getItem('pixel_romance_letter_v2') ||
+`Happy Birthday, my sweet Tea! 🎂🎈
+
+Over a year ago, my entire universe changed in the most unexpected way. I was wandering through VR and randomly decided to join that mining world—and there you were, mining away all by yourself. Looking back, loading into that world was the luckiest moment of my entire life.
+
+What started as random mining turned into late nights, endless laughs, and becoming each other's best friends. I fell so deeply in love with hearing you talk for hours and hours. Whether we are tackling co-op games together, surviving worlds, farming in Stardew, watching movies, or just talking late into the night across the ocean, every single second with you is pure happiness.
+
+I love playing games with you, teasing you (especially about arm wrestling in GTA or carrying you as my favorite sidekick!), even when you playfully tell me you're going to "cut my head off" (my favorite threat from the cutest girl alive!). And I promise, when we finally sit across from each other in person, I am going to buy you the biggest, sweetest mountain of corn you have ever seen. 🌽
+
+Being in a long distance relationship between China and U.S.A isn't always easy, but loving you is the easiest thing I have ever done. 11,400 kilometers can never diminish how much you mean to me. You are my best friend, my player two, and the queen of my heart.
+
+Happy Birthday, Tea. I love you to infinity and beyond!
+
+Forever and always your silly duck,
+bony 🦆💚🐸`;
+  });
+
+  // New sticky note modal
+  const [showAddNote, setShowAddNote] = useState(false);
+  const [newNoteContent, setNewNoteContent] = useState('');
+  const [newNoteAuthor, setNewNoteAuthor] = useState(config.senderName);
+  const [newNoteColor, setNewNoteColor] = useState<StickyNote['color']>('pink');
+  const [newNoteSticker, setNewNoteSticker] = useState('🦆💚🐸');
+
+  const handleToggleLetter = () => {
+    sounds.playBlip(isLetterOpen ? 450 : 650);
+    setIsLetterOpen(!isLetterOpen);
+  };
+
+  const handleSaveLetter = () => {
+    sounds.playBlip(700);
+    localStorage.setItem('pixel_romance_letter', letterContent);
+    setIsEditingLetter(false);
+  };
+
+  const handleCreateStickyNote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newNoteContent.trim()) return;
+
+    sounds.playVictory();
+    const note: StickyNote = {
+      id: `note-${Date.now()}`,
+      content: newNoteContent.trim(),
+      author: newNoteAuthor.trim() || 'Secret Admirer',
+      color: newNoteColor,
+      timestamp: 'Just now',
+      sticker: newNoteSticker,
+    };
+
+    onAddStickyNote(note);
+    setShowAddNote(false);
+    setNewNoteContent('');
+  };
+
+  const getNoteColorClass = (color: StickyNote['color']) => {
+    switch (color) {
+      case 'pink':
+        return 'bg-pink-100 border-pink-400 text-pink-950';
+      case 'yellow':
+        return 'bg-amber-100 border-amber-400 text-amber-950';
+      case 'green':
+        return 'bg-emerald-100 border-emerald-400 text-emerald-950';
+      case 'purple':
+        return 'bg-purple-100 border-purple-400 text-purple-950';
+      case 'blue':
+        return 'bg-sky-100 border-sky-400 text-sky-950';
+    }
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6 pb-12 animate-in fade-in">
+      {/* Header Back Button & Controls */}
+      <div className="flex items-center justify-between">
+        <button
+          id="letter-back-btn"
+          onClick={() => {
+            sounds.playBlip(500);
+            onBack();
+          }}
+          className="px-3 py-1.5 bg-pink-200 hover:bg-pink-300 text-pink-950 font-pixel text-xs rounded border-2 border-pink-900 pixel-shadow-sm flex items-center gap-1.5"
+        >
+          ← Back to Hub
+        </button>
+
+        <button
+          id="board-add-note-btn"
+          onClick={() => {
+            sounds.playBlip(650);
+            setShowAddNote(true);
+          }}
+          className="px-3.5 py-1.5 bg-pink-600 hover:bg-pink-700 text-white font-pixel text-xs rounded border-2 border-pink-950 pixel-button flex items-center gap-1.5"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Pin Sticky Note</span>
+        </button>
+      </div>
+
+      {/* Sealed Envelope / Unfolded Letter Section */}
+      <div className="bg-pink-50 border-4 border-pink-900 rounded-xl pixel-shadow-lg p-6 text-center">
+        {!isLetterOpen ? (
+          /* Sealed Pixel Envelope */
+          <div className="max-w-md mx-auto py-6 space-y-4">
+            <div
+              id="open-envelope-btn"
+              onClick={handleToggleLetter}
+              className="w-48 h-36 bg-pink-200 border-4 border-pink-900 rounded-lg mx-auto flex flex-col items-center justify-center pixel-shadow-lg cursor-pointer hover:scale-105 transition-transform group relative"
+            >
+              {/* Envelope flap triangle */}
+              <div className="w-0 h-0 border-l-[70px] border-l-transparent border-r-[70px] border-r-transparent border-t-[50px] border-t-pink-300 absolute top-0" />
+
+              {/* Heart Wax Seal */}
+              <div className="w-12 h-12 bg-rose-600 rounded-full border-2 border-pink-950 flex items-center justify-center text-white z-10 group-hover:scale-110 transition-transform pixel-shadow-sm">
+                <Heart className="w-6 h-6 fill-white" />
+              </div>
+
+              <span className="font-pixel text-[11px] text-pink-900 mt-4 z-10">
+                FOR {config.partnerName.toUpperCase()}
+              </span>
+            </div>
+
+            <div>
+              <h2 className="font-pixel text-sm sm:text-base text-pink-950 font-bold mb-1">
+                A SPECIAL DIGITAL LOVE LETTER
+              </h2>
+              <p className="text-xs text-pink-700">
+                Sealed with a wax pixel heart. Click the envelope to break the seal and read! 💌
+              </p>
+            </div>
+          </div>
+        ) : (
+          /* Unfolded Letter Parchment */
+          <div className="max-w-2xl mx-auto bg-amber-50/90 border-3 border-amber-900 rounded-xl p-6 sm:p-8 pixel-shadow text-left relative animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b-2 border-dashed border-amber-300 pb-3 mb-4">
+              <div className="flex items-center gap-2">
+                <Mail className="w-5 h-5 text-amber-800" />
+                <span className="font-pixel text-xs text-amber-950 font-bold">
+                  FROM {config.senderName.toUpperCase()} TO {config.partnerName.toUpperCase()}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setIsEditingLetter(!isEditingLetter)}
+                  className="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold rounded border border-amber-400 flex items-center gap-1"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>{isEditingLetter ? 'Cancel' : 'Edit Letter'}</span>
+                </button>
+                <button
+                  onClick={handleToggleLetter}
+                  className="text-amber-800 hover:text-amber-950 p-1"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {isEditingLetter ? (
+              <div className="space-y-3">
+                <textarea
+                  rows={10}
+                  value={letterContent}
+                  onChange={e => setLetterContent(e.target.value)}
+                  className="w-full bg-white border-2 border-amber-900 rounded p-3 text-xs sm:text-sm font-rounded text-amber-950 focus:outline-none"
+                />
+                <div className="flex justify-end">
+                  <button
+                    onClick={handleSaveLetter}
+                    className="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-pixel text-xs rounded border-2 border-amber-950 pixel-button flex items-center gap-1.5"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Save Love Letter</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <p className="text-sm sm:text-base text-amber-950 leading-relaxed whitespace-pre-line font-rounded">
+                  {letterContent}
+                </p>
+
+                <div className="pt-4 border-t border-dashed border-amber-300 flex items-center justify-between text-xs text-amber-700 font-pixel">
+                  <span>Duck & Frog Certified Romance 💚🦆🐸</span>
+                  <button
+                    onClick={handleToggleLetter}
+                    className="text-amber-900 underline hover:text-amber-950"
+                  >
+                    Fold envelope back
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Shared Love Sticky Note Pinboard */}
+      <div className="bg-pink-100/70 border-4 border-pink-900 rounded-xl pixel-shadow-lg p-6">
+        <div className="flex items-center justify-between mb-4 border-b-2 border-pink-300 pb-3">
+          <div className="flex items-center gap-2">
+            <Pin className="w-5 h-5 text-rose-600" />
+            <div>
+              <h3 className="font-pixel text-sm sm:text-base text-pink-950 font-bold">
+                SHARED SWEET NOTES PINBOARD
+              </h3>
+              <p className="text-[11px] text-pink-700">
+                Sweet notes from bony for Tea to read — and Tea can pin her own notes back too!
+              </p>
+            </div>
+          </div>
+          <span className="text-xs text-pink-700 font-medium">
+            {stickyNotes.length} notes posted 💕
+          </span>
+        </div>
+
+        {/* Sticky Notes Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {stickyNotes.map((note, idx) => {
+            const rot = idx % 2 === 0 ? '-1deg' : '1.5deg';
+
+            return (
+              <div
+                key={note.id}
+                id={`sticky-note-${note.id}`}
+                style={{ transform: `rotate(${rot})` }}
+                className={`p-4 rounded-lg border-2 pixel-shadow-sm flex flex-col justify-between group transition-transform hover:scale-105 hover:rotate-0 relative ${getNoteColorClass(
+                  note.color
+                )}`}
+              >
+                {/* Pin pushpin icon */}
+                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 bg-rose-500 rounded-full border-2 border-pink-950 flex items-center justify-center text-[10px] text-white">
+                  📌
+                </div>
+
+                <div className="mt-2">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-lg">{note.sticker || '💌'}</span>
+                    <button
+                      onClick={() => {
+                        sounds.playBlip(400);
+                        onDeleteStickyNote(note.id);
+                      }}
+                      title="Remove note"
+                      className="opacity-0 group-hover:opacity-100 text-pink-700 hover:text-red-700 p-0.5 transition-opacity"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <p className="text-xs font-medium leading-relaxed mb-3">
+                    "{note.content}"
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-black/10 flex items-center justify-between text-[10px] font-mono opacity-80">
+                  <span>- {note.author}</span>
+                  <span>{note.timestamp}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Add Sticky Note Modal */}
+      {showAddNote && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-pink-50 border-4 border-pink-950 rounded-xl pixel-shadow-lg max-w-md w-full p-6">
+            <div className="flex items-center justify-between border-b-2 border-pink-200 pb-3 mb-4">
+              <h3 className="font-pixel text-xs sm:text-sm text-pink-950 font-bold flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-pink-600" />
+                Pin A New Sweet Note
+              </h3>
+              <button onClick={() => setShowAddNote(false)} className="text-pink-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateStickyNote} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-bold text-pink-900 block mb-1">Note Message</label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="Write a sweet reminder, compliments, cute inside joke..."
+                  value={newNoteContent}
+                  onChange={e => setNewNoteContent(e.target.value)}
+                  className="w-full bg-white border-2 border-pink-900 rounded p-2 text-xs text-pink-950"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-bold text-pink-900">From / Signature</label>
+                    <div className="flex gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setNewNoteAuthor('Tea (your froggy) 🐸')}
+                        className="text-[9px] bg-emerald-100 hover:bg-emerald-200 text-emerald-950 px-1.5 py-0.5 rounded border border-emerald-400 font-pixel cursor-pointer"
+                      >
+                        Tea 🐸
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNewNoteAuthor('bony 🦆')}
+                        className="text-[9px] bg-pink-200 hover:bg-pink-300 text-pink-950 px-1.5 py-0.5 rounded border border-pink-400 font-pixel cursor-pointer"
+                      >
+                        bony 🦆
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={newNoteAuthor}
+                    onChange={e => setNewNoteAuthor(e.target.value)}
+                    className="w-full bg-white border-2 border-pink-900 rounded p-2 text-xs text-pink-950"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-pink-900 block mb-1">Sticker</label>
+                  <select
+                    value={newNoteSticker}
+                    onChange={e => setNewNoteSticker(e.target.value)}
+                    className="w-full bg-white border-2 border-pink-900 rounded p-2 text-xs text-pink-950"
+                  >
+                    <option value="🦆💚🐸">🦆💚🐸 Duck & Frog</option>
+                    <option value="💖✨">💖✨ Sparkle Heart</option>
+                    <option value="🍓🍰">🍓🍰 Sweet Strawberry</option>
+                    <option value="🧋✨">🧋✨ Boba Tea</option>
+                    <option value="💌🔐">💌🔐 Secret Letter</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-pink-900 block mb-1">Sticky Note Color</label>
+                <div className="flex gap-2">
+                  {(['pink', 'yellow', 'green', 'purple', 'blue'] as const).map(col => (
+                    <button
+                      key={col}
+                      type="button"
+                      onClick={() => setNewNoteColor(col)}
+                      className={`w-8 h-8 rounded border-2 border-pink-950 cursor-pointer ${getNoteColorClass(
+                        col
+                      )} ${newNoteColor === col ? 'ring-2 ring-pink-700 scale-110' : ''}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-pink-200">
+                <button
+                  type="button"
+                  onClick={() => setShowAddNote(false)}
+                  className="px-3 py-1.5 bg-gray-200 text-gray-800 text-xs rounded border border-gray-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white font-pixel text-xs rounded border-2 border-pink-950 pixel-button"
+                >
+                  Pin to Board
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
