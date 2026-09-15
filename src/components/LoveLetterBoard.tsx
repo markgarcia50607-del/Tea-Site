@@ -221,7 +221,7 @@ bony`;
                         bony's Easter Egg 🦆✨
                       </span>
                       <span className="text-[11px] text-amber-800">
-                        Tap the silly duck for quacks, kisses & slurps!
+                        Tap the silly duck for quacks, kisses, slurps & giggles!
                       </span>
                     </div>
                   </div>

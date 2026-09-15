@@ -37,6 +37,14 @@ export const DUCK_ACTIONS: DuckAction[] = [
     bubbleText: 'SLURP! 🧋',
     badgeEmoji: '😋',
   },
+  {
+    id: 'perv',
+    name: 'Mischievous Laugh',
+    image: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/duck_hentai.png',
+    audioUrl: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/perv.ogg',
+    bubbleText: 'HEHEHE... 😏',
+    badgeEmoji: '😏',
+  },
 ];
 
 interface DuckEasterEggProps {
