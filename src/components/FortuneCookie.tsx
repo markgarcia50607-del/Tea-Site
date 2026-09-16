@@ -75,7 +75,7 @@ const FORTUNES_DATA: Omit<FortuneItem, 'id' | 'luckyNumbers'>[] = [
     meaning: "Inseparable as body and shadow",
   },
   {
-    message: "The stars have aligned: You two are destined to get delightfully chubby together like WALL-E and EVE. 🍿🤖",
+    message: "The stars have aligned: You two are destined to get delightfully chubby together like the fat people in WALL-E. 🍿🤖",
     chinese: "天生一对",
     pinyin: "tiān shēng yī duì",
     meaning: "A match made in heaven",
@@ -137,7 +137,7 @@ const FORTUNES_DATA: Omit<FortuneItem, 'id' | 'luckyNumbers'>[] = [
     meaning: "Eyes only for you",
   },
   {
-    message: "Your stomach will soon demand midnight dumplings. Resistance is completely futile. 🥟",
+    message: "Your stomach will soon demand midnight corn. Resistance is completely futile. 🌽",
     chinese: "丰衣足食",
     pinyin: "fēng yī zú shí",
     meaning: "Abundance of good food and comfort",
@@ -149,7 +149,7 @@ const FORTUNES_DATA: Omit<FortuneItem, 'id' | 'luckyNumbers'>[] = [
     meaning: "Endless as the sky and earth",
   },
   {
-    message: "A movie date is in your future... but try not to fall asleep within the first 15 minutes this time! 🎬💤",
+    message: "A movie date is in your future... but it will be scary! 🎬👻",
     chinese: "美梦成真",
     pinyin: "měi mèng chéng zhēn",
     meaning: "Sweet dreams come true",

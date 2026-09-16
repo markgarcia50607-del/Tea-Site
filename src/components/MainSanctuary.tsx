@@ -114,10 +114,10 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
                 </span>
               </div>
               <h3 className="font-pixel text-xs sm:text-sm text-pink-950 font-bold">
-                KISS CLICKER
+                DUCK CLICKER
               </h3>
               <p className="text-[10px] text-pink-800 leading-tight">
-                Tap froggy Tea to kiss duck bony! Unlock secret photo!
+                Tap duck bony! Unlock secret photo!
               </p>
             </div>
           </div>

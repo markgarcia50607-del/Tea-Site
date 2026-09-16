@@ -137,7 +137,7 @@ export const INITIAL_FLOWERS: FlowerItem[] = [
     petalCount: 7,
     message: "I know you love corn almost as much as you love me (or maybe slightly more on hungry days 😂). Here is an eternal corn blossom made just for you!",
     couponTitle: '🌽 All-You-Can-Eat Corn Feast',
-    couponDescription: 'When we meet in person: giant buttered corn, grilled corn, sweet corn cakes, and treats on bony!',
+    couponDescription: 'When we meet in person: giant buttered corn, grilled corn, sweet corn, and treats on bony!',
     isRevealed: false,
   },
   {
@@ -147,7 +147,7 @@ export const INITIAL_FLOWERS: FlowerItem[] = [
     petalCount: 6,
     message: "The luckiest day of my life was the day I loaded into that random world and found you playing by yourself. From strangers to best friends to soulmates.",
     couponTitle: '🎮 Full Game Night Marathon',
-    couponDescription: 'Bony will play whatever game you want (It Takes Two, Stardew Valley, Palworld, Split Fiction) all night long.',
+    couponDescription: 'Bony will play whatever game you want all night long.',
     isRevealed: false,
   },
   {
@@ -155,9 +155,9 @@ export const INITIAL_FLOWERS: FlowerItem[] = [
     name: 'Head-Spared Protection Rose 🛡️⚔️',
     color: '#ec4899',
     petalCount: 6,
-    message: 'Whenever you playfully threaten to "cut my head off", just remember that this head is the one that thinks about you 24/7!',
+    message: 'Whenever you threaten to "cut my head off", just remember that this head is the one that thinks about you 24/7!',
     couponTitle: '🪓 Head Spared Immunity Card',
-    couponDescription: '1 free get-out-of-decapitation pass whenever Tea threatens bony with a sword or axe!',
+    couponDescription: "1 free bite of bony's arm",
     isRevealed: false,
   },
   {
@@ -177,7 +177,7 @@ export const INITIAL_FLOWERS: FlowerItem[] = [
     petalCount: 5,
     message: "11,400 kilometers is just a temporary number. My heart is in China with you every second, and one day the distance between us will be 0 km.",
     couponTitle: '🫂 The Ultimate In-Person Bear Hug',
-    couponDescription: 'Guaranteed longest, warmest hug the second we arrive at the airport together.',
+    couponDescription: 'Guaranteed longest, warmest hug the second we meet in person.',
     isRevealed: false,
   },
 ];
