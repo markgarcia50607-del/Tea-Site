@@ -45,6 +45,30 @@ export const DUCK_ACTIONS: DuckAction[] = [
     bubbleText: 'HEHEHE... 😏',
     badgeEmoji: '😏',
   },
+  {
+    id: 'eat',
+    name: 'Eating Food',
+    image: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/duck_eating.png',
+    audioUrl: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/eat.ogg',
+    bubbleText: 'NOM NOM! 🌽',
+    badgeEmoji: '😋',
+  },
+  {
+    id: 'drink',
+    name: 'Drinking',
+    image: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/duck_drinking.png',
+    audioUrl: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/drink.ogg',
+    bubbleText: 'GLUG GLUG! 🥤',
+    badgeEmoji: '🥤',
+  },
+  {
+    id: 'spit',
+    name: 'Spitting',
+    image: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/duck_spit.png',
+    audioUrl: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/spit.ogg',
+    bubbleText: 'PTOOEY! 💦',
+    badgeEmoji: '💦',
+  },
 ];
 
 interface DuckEasterEggProps {
