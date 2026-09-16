@@ -157,6 +157,19 @@ export const RECAP_GAMES: GameStat[] = [
     memoryHighlight: 'Customizing our adorable puppies and barking at ghosts together.',
     achievement: '🏆 "Spooky Pups": The goodest rescue team in gaming history.',
   },
+  {
+    id: 'cup-head',
+    name: 'Cup Head',
+    hours: 1,
+    hoursDisplay: '1 hr',
+    genre: '1930s Cartoon Run & Gun',
+    icon: '☕',
+    posterUrl: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/268910/library_600x900.jpg',
+    commentary: '1 hour of chaotic retro boss battles and intense finger-gunning with tea!',
+    bonyReview: '★ 5/5 Stars. Fun but i lagged,',
+    memoryHighlight: 'Dashing through cartoon bullet hell while suffering from lag spikes 😂.',
+    achievement: '🏆 "Lag Survivors": Battling cartoon bosses through high ping.',
+  },
 ];
 
 export const RECAP_MOVIES: MovieStat[] = [
@@ -194,7 +207,7 @@ export const RECAP_MOVIES: MovieStat[] = [
 
 export const RECAP_STATS = {
   totalGamingHours: '1100+ hours',
-  totalGamesCount: 12,
+  totalGamesCount: 13,
   moviesWatchedCount: 3,
   averageMovieScore: '5.0 / 5.0 ⭐ (All 5/5!)',
   topEmojis: [

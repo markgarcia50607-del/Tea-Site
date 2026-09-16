@@ -160,6 +160,42 @@ const FORTUNES_DATA: Omit<FortuneItem, 'id' | 'luckyNumbers'>[] = [
     pinyin: "yǒng jié tóng xīn",
     meaning: "Forever united in heart",
   },
+  {
+    message: "Sending feet pics to your boyfriend bony will bring you good luck 👁️👁️",
+    chinese: "鸿运当头",
+    pinyin: "hóng yùn dāng tóu",
+    meaning: "Great luck and boundless fortune ahead",
+  },
+  {
+    message: "Ignoring your man for more then a day will bring bad luck to you.",
+    chinese: "如隔三秋",
+    pinyin: "rú gé sān qiū",
+    meaning: "One day apart feels like three long autumns",
+  },
+  {
+    message: "Every shoe has shoe lases",
+    chinese: "顺理成章",
+    pinyin: "shùn lǐ chéng zhāng",
+    meaning: "Universal and undeniable truth",
+  },
+  {
+    message: "Ancient truth: Even if you threaten to cut bony's head off, you still love him to the moon and back. 🪓❤️",
+    chinese: "情深似海",
+    pinyin: "qíng shēn sì hǎi",
+    meaning: "Affection deeper than the ocean",
+  },
+  {
+    message: "A sudden craving for crunchy corn and sweet kisses will strike within the hour. 🌽💋",
+    chinese: "心想事成",
+    pinyin: "xīn xiǎng shì chéng",
+    meaning: "Every delicious wish fulfilled",
+  },
+  {
+    message: "bony's love for tea is officially infinite, non-refundable, and legally binding across all dimensions. 📜🦆",
+    chinese: "海枯石烂",
+    pinyin: "hǎi kū shí làn",
+    meaning: "Until the seas run dry and rocks crumble",
+  },
 ];
 
 function generateRandomLuckyNumbers(): string {
