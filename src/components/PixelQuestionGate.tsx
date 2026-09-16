@@ -503,7 +503,7 @@ export const PixelQuestionGate: React.FC<PixelQuestionGateProps> = ({ onComplete
             </div>
 
             <div className="bg-pink-100 border-2 border-pink-400 rounded-lg p-4 text-xs text-pink-900 font-pixel leading-relaxed">
-              ✨ Welcome to your private Birthday Love Sanctuary! Explore our 215+ day stopwatch, shared memories, the 11,400 km China-to-U.S.A distance map, eternal flower bouquet, love letter, and the Kiss Clicker! 🦆💚🐸
+              ✨ "欢迎来到你的专属生日小屋！在这里看看我们一起走过的回忆吧。虽然今年没办法陪在你身边亲自送你礼物，但我真的特别爱你。虽然这个小网站不算什么大礼，但它包含了我的全部心意，希望你能喜欢。生日快乐，我的挚爱！"  🦆💚🐸
             </div>
 
             <button
