@@ -383,7 +383,7 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
                 DIGITAL LOVE LETTER & BOARD
               </h3>
               <p className="text-xs text-pink-700 font-medium leading-relaxed">
-                A wax-sealed birthday love letter from bony locked inside a duck mini-game vault! Collect all 5 items to unlock it.
+                A wax-sealed birthday love letter from bony locked inside Ducky Simulator! Interact with silly bony to collect all 5 items to unlock the Golden Key.
               </p>
             </div>
 
