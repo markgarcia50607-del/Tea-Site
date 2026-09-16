@@ -65,11 +65,11 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
         </div>
 
         <h1 className="font-pixel text-xl sm:text-3xl text-pink-950 font-bold tracking-tight mb-2">
-          TEA & BONY'S PIXEL WORLD
+          The sweetest novia ever!!
         </h1>
 
         <p className="text-sm sm:text-base text-pink-800 font-medium max-w-xl mx-auto mb-5">
-          Happy Birthday, my sweet <span className="font-bold text-pink-950 underline decoration-pink-400">Tea</span>! Over 215 days together, from a random VRChat mining world to endless nights of gaming and laughter. Every single line of code here was built for you!
+          Happy Birthday, my sweet <span className="font-bold text-pink-950 underline decoration-pink-400">Tea</span>! Over 215 days together, from a random VRChat mining world to endless nights of gaming and laughter.
         </p>
 
         {/* Romantic Whisper Widget */}

@@ -364,7 +364,7 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
             {/* Click instruction banner */}
             <div className="mt-4 bg-white/90 border-2 border-pink-900 px-4 py-2 rounded-full font-pixel text-xs text-pink-950 pixel-shadow-sm flex items-center gap-2 group-hover:bg-pink-50 transition-colors">
               <Sparkles className="w-4 h-4 text-pink-600 animate-spin" />
-              <span>TAP THE DUCK & FROG TO KISS!</span>
+              <span>TAP THE DUCK TO KISS!</span>
             </div>
 
             {/* Floating click particles */}
