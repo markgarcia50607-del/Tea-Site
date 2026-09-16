@@ -10,6 +10,7 @@ import {
   X,
   Volume2,
   VolumeX,
+  ZoomIn,
 } from 'lucide-react';
 import { sounds } from '../utils/audio';
 
@@ -149,8 +150,11 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
 
   // Duck display state
   const [duckImage, setDuckImage] = useState<string>(ASSETS.duckDefault);
-  const [speechBubble, setSpeechBubble] = useState<string | null>('Hello Tea! Tap me or use items! 🦆');
+  const [speechBubble, setSpeechBubble] = useState<string | null>('Hello Tea!\nTap me or use items! 🦆');
   const [duckMood, setDuckMood] = useState<'idle' | 'happy' | 'hurt' | 'eating' | 'flustered' | 'dead'>('idle');
+
+  // Currently inspected item in lightbox
+  const [viewingItem, setViewingItem] = useState<QuestItemConfig | null>(null);
 
   // Currently dropped items in the room waiting for player to click and collect
   const [droppedItems, setDroppedItems] = useState<DroppedItem[]>([]);
@@ -315,7 +319,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       setHeartbreakError(null);
 
       playSound(ASSETS.quackOgg, 1.0);
-      setTemporaryDuckState(ASSETS.duckBrokenHeart, 'Why, Tea?! My heart is shattered... 💔😭', 3000, 'hurt');
+      setTemporaryDuckState(ASSETS.duckBrokenHeart, 'Why, Tea?!\nMy heart is shattered... 💔😭', 3000, 'hurt');
       spawnFloatingFx('💔 HEART BROKEN! 💔', 50, 40);
 
       // Drop broken heart item in room if not yet collected
@@ -359,7 +363,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       if (nextSlices >= 4) {
         // Head chopped off!
         setDuckImage(ASSETS.duckHeadOff);
-        setSpeechBubble('My head!! Tea actually did it! 🪓💀');
+        setSpeechBubble('My head!!\nTea actually did it! 🪓💀');
         setDuckMood('dead');
         playSound(ASSETS.knifeOgg, 1.0);
 
@@ -369,7 +373,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       } else {
         setTemporaryDuckState(
           ASSETS.duckDefault,
-          `Ouch! Wait Tea, please don't cut my head off! 😱 (${nextSlices}/4)`,
+          `Ouch! Wait Tea,\nplease don't cut my head off! 😱 (${nextSlices}/4)`,
           1000,
           'hurt'
         );
@@ -383,7 +387,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       spawnFloatingFx('TOO HOT! 🔥🥵', mousePos.x, mousePos.y);
       setTemporaryDuckState(
         ASSETS.duckHot,
-        "AAAHHH! IT'S SO HOT!! Bony is roasting! 🔥🥵",
+        "AAAHHH! IT'S SO HOT!!\nBony is roasting! 🔥🥵",
         2500,
         'hurt'
       );
@@ -396,7 +400,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       spawnFloatingFx('BRRRR! ❄️🥶', mousePos.x, mousePos.y);
       setTemporaryDuckState(
         ASSETS.duckCold,
-        'BRRRR! SO COLD!! Bony is turning into an ice pop! ❄️🥶',
+        'BRRRR! SO COLD!!\nBony is turning into an ice pop! ❄️🥶',
         2500,
         'hurt'
       );
@@ -411,15 +415,15 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       spawnFloatingFx('NOM NOM! 🥭', mousePos.x, mousePos.y);
 
       if (nextFeeds >= 3 && !collectedItems.poop) {
-        setTemporaryDuckState(ASSETS.duckEating, 'Yum mangoes! Wait... my tummy rumbles!! 💨', 2000, 'eating');
+        setTemporaryDuckState(ASSETS.duckEating, 'Yum mangoes! Wait...\nmy tummy rumbles!! 💨', 2000, 'eating');
         setTimeout(() => {
           playSound(ASSETS.fartOgg, 1.0);
-          setSpeechBubble('*POOOOT!* 💨 Excuse me! 😳');
+          setSpeechBubble('*POOOOT!* 💨\nExcuse me! 😳');
           dropItemInRoom('poop');
           spawnFloatingFx('💨 POOP DROPPED! 💩', 50, 75);
         }, 1200);
       } else {
-        setTemporaryDuckState(ASSETS.duckEating, 'MMMM delicious sweet mango! More please! 🥭😋', 1500, 'eating');
+        setTemporaryDuckState(ASSETS.duckEating, 'MMMM delicious sweet mango!\nMore please! 🥭😋', 1500, 'eating');
       }
       return;
     }
@@ -432,15 +436,15 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       spawnFloatingFx('SLURP NOODLES! 🍜', mousePos.x, mousePos.y);
 
       if (nextFeeds >= 3 && !collectedItems.poop) {
-        setTemporaryDuckState(ASSETS.duckNoodle, 'Too much hot noodles!! Tummy overloaded! 💨', 2000, 'eating');
+        setTemporaryDuckState(ASSETS.duckNoodle, 'Too much hot noodles!!\nTummy overloaded! 💨', 2000, 'eating');
         setTimeout(() => {
           playSound(ASSETS.fartOgg, 1.0);
-          setSpeechBubble('*POOOOT!* 💨 A gift for you! 💩', 1500);
+          setSpeechBubble('*POOOOT!* 💨\nA gift for you! 💩', 1500);
           dropItemInRoom('poop');
           spawnFloatingFx('💨 POOP DROPPED! 💩', 50, 75);
         }, 1200);
       } else {
-        setTemporaryDuckState(ASSETS.duckNoodle, 'Slurping spicy noodles with Tea! 🍜🤤', 1500, 'eating');
+        setTemporaryDuckState(ASSETS.duckNoodle, 'Slurping spicy noodles\nwith Tea! 🍜🤤', 1500, 'eating');
       }
       return;
     }
@@ -451,7 +455,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       spawnFloatingFx('HEHEHE! 💖📸', mousePos.x, mousePos.y);
       setTemporaryDuckState(
         ASSETS.duckHentai,
-        'HEHEHE... WOW TEA! That\'s the good stuff! Take this photo! 😏💖',
+        'HEHEHE... WOW TEA!\nThat\'s the good stuff! Take this photo! 😏💖',
         3000,
         'flustered'
       );
@@ -468,7 +472,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       spawnFloatingFx('SLURP BOBA! 🧋', mousePos.x, mousePos.y);
       setTemporaryDuckState(
         ASSETS.duckDrinking,
-        'Brown sugar boba tea! So sweet just like Tea! 🧋💚',
+        'Brown sugar boba tea!\nSo sweet just like Tea! 🧋💚',
         1800,
         'happy'
       );
@@ -483,7 +487,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
         setDuckImage(ASSETS.duckDefault);
         setDuckMood('idle');
         setSliceCount(0);
-        setSpeechBubble('Head magically reattached! Phew! 🦆✨');
+        setSpeechBubble('Head magically reattached!\nPhew! 🦆✨');
         return;
       }
 
@@ -494,13 +498,13 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       spawnFloatingFx(`❤️ Petting... (${nextProgress}%)`, mousePos.x, mousePos.y);
 
       setDuckImage(ASSETS.duckHeadPat);
-      setSpeechBubble('Pat pat pat! So warm and cozy! 🥰');
+      setSpeechBubble('Pat pat pat!\nSo warm and cozy! 🥰');
       setDuckMood('happy');
 
       if (nextProgress >= 100 && !collectedItems.key) {
         setTimeout(() => {
           playSound(ASSETS.quackOgg, 1.0);
-          setSpeechBubble('You petted me so nicely! Here is the Golden Key! 🗝️✨');
+          setSpeechBubble('You petted me so nicely!\nHere is the Golden Key! 🗝️✨');
           dropItemInRoom('key');
           spawnFloatingFx('🗝️ GOLDEN KEY DROPPED! 🗝️', 50, 70);
         }, 600);
@@ -627,12 +631,18 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
             return (
               <div
                 key={item.id}
-                className={`p-3 rounded-xl border-3 text-center transition-all relative group flex flex-col items-center justify-between min-h-[145px] sm:min-h-[160px] ${
+                onClick={() => {
+                  if (isObtained) {
+                    sounds.playBlip(700);
+                    setViewingItem(item);
+                  }
+                }}
+                className={`p-3 rounded-xl border-3 text-center transition-all relative group flex flex-col items-center justify-between min-h-[155px] sm:min-h-[170px] ${
                   isObtained
-                    ? 'bg-amber-100 border-amber-600 pixel-shadow-sm'
-                    : 'bg-pink-200/50 border-pink-300 border-dashed opacity-75'
+                    ? 'bg-amber-100 border-amber-600 pixel-shadow-sm hover:border-amber-800 hover:scale-105 active:scale-95 cursor-pointer hover:bg-amber-50'
+                    : 'bg-pink-200/50 border-pink-300 border-dashed opacity-75 cursor-default'
                 }`}
-                title={`${item.title} - ${item.hint}`}
+                title={isObtained ? `${item.title} - Click to view large!` : `${item.title} - ${item.hint}`}
               >
                 {/* Status Indicator */}
                 <div className="absolute top-1.5 right-1.5">
@@ -648,25 +658,41 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
                 </div>
 
                 {/* Item Icon (3x larger) */}
-                <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center my-1">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center my-1 relative">
                   <img
                     src={item.image}
                     alt={item.title}
                     referrerPolicy="no-referrer"
                     className={`max-w-full max-h-full object-contain transition-transform ${
-                      isObtained ? 'filter drop-shadow-md group-hover:scale-110' : 'filter grayscale contrast-50 opacity-40'
+                      isObtained ? 'filter drop-shadow-md group-hover:scale-115' : 'filter grayscale contrast-50 opacity-40'
                     }`}
                   />
+                  {isObtained && (
+                    <div className="absolute bottom-0 right-0 bg-pink-900/80 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow">
+                      <ZoomIn className="w-3 h-3" />
+                    </div>
+                  )}
                 </div>
 
-                {/* Title */}
-                <span className="font-pixel text-[10px] sm:text-[11px] text-pink-950 font-bold truncate w-full px-1">
-                  {isObtained ? item.shortName : '???'}
-                </span>
+                {/* Title and View Hint */}
+                <div className="w-full px-1">
+                  <span className="font-pixel text-[10px] sm:text-[11px] text-pink-950 font-bold truncate block">
+                    {isObtained ? item.shortName : '???'}
+                  </span>
+                  {isObtained ? (
+                    <span className="text-[9px] text-amber-800 font-pixel font-semibold flex items-center justify-center gap-0.5 mt-0.5">
+                      <ZoomIn className="w-2.5 h-2.5" /> View Large
+                    </span>
+                  ) : (
+                    <span className="text-[9px] text-pink-500 font-pixel block mt-0.5">
+                      Locked
+                    </span>
+                  )}
+                </div>
 
                 {/* Tooltip on hover */}
                 <div className="absolute -top-14 left-1/2 -translate-x-1/2 bg-pink-950 text-pink-100 font-pixel text-[10px] px-2.5 py-1.5 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-30 max-w-[220px] text-wrap">
-                  {isObtained ? `Collected! ${item.description}` : item.hint}
+                  {isObtained ? `Collected! Click to view large!` : item.hint}
                 </div>
               </div>
             );
@@ -843,11 +869,11 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
 
           {/* Duck Character & Speech Bubble */}
           <div className="relative my-auto flex flex-col items-center z-10">
-            {/* Speech Bubble */}
+            {/* Speech Bubble (Multi-line auto-wrapping, fits all text without overflowing) */}
             {speechBubble && (
-              <div className="mb-2 bg-white text-pink-950 font-pixel text-xs px-4 py-2 rounded-2xl border-2 border-pink-900 shadow-md whitespace-nowrap animate-bounce max-w-[300px] text-center relative z-20">
+              <div className="mb-3 bg-white text-pink-950 font-pixel text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-2 border-pink-900 shadow-md text-center relative z-20 max-w-[280px] sm:max-w-[360px] md:max-w-[420px] leading-relaxed break-words whitespace-pre-line animate-bounce">
                 <span>{speechBubble}</span>
-                <div className="w-2.5 h-2.5 bg-white border-b-2 border-r-2 border-pink-900 rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2" />
+                <div className="w-3 h-3 bg-white border-b-2 border-r-2 border-pink-900 rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2" />
               </div>
             )}
 
@@ -1230,6 +1256,57 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Item Inspection Lightbox Modal (Click collected item to view 3x larger) */}
+      {viewingItem && (
+        <div
+          onClick={() => setViewingItem(null)}
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="bg-pink-50 border-4 border-pink-950 rounded-2xl pixel-shadow-lg max-w-sm sm:max-w-md w-full p-6 relative text-center animate-in zoom-in-95"
+          >
+            <button
+              onClick={() => setViewingItem(null)}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-pink-200 hover:bg-pink-300 border-2 border-pink-900 text-pink-950 flex items-center justify-center text-sm font-bold cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="inline-flex items-center gap-1.5 bg-amber-200 border-2 border-amber-800 text-amber-950 font-pixel text-[11px] px-3.5 py-1 rounded-full mb-3 shadow-xs">
+              <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+              <span>QUEST ITEM COLLECTED</span>
+            </div>
+
+            <h3 className="font-pixel text-base sm:text-lg text-pink-950 font-bold mb-3">
+              {viewingItem.title}
+            </h3>
+
+            {/* Enlarged Item Showcase Image */}
+            <div className="w-52 h-52 sm:w-64 sm:h-64 mx-auto bg-white/90 rounded-2xl border-3 border-pink-300 p-4 flex items-center justify-center pixel-shadow mb-4">
+              <img
+                src={viewingItem.image}
+                alt={viewingItem.title}
+                referrerPolicy="no-referrer"
+                className="max-w-full max-h-full object-contain filter drop-shadow-xl hover:scale-110 transition-transform duration-300"
+              />
+            </div>
+
+            <p className="text-xs sm:text-sm text-pink-900 font-rounded bg-pink-100/80 border-2 border-pink-200 rounded-xl p-3 mb-5 leading-relaxed">
+              {viewingItem.description}
+            </p>
+
+            <div className="flex items-center justify-center gap-2">
+              <button
+                onClick={() => setViewingItem(null)}
+                className="px-6 py-2 bg-pink-600 hover:bg-pink-700 text-white font-pixel text-xs rounded-xl border-2 border-pink-950 pixel-button cursor-pointer"
+              >
+                Close View
+              </button>
+            </div>
           </div>
         </div>
       )}

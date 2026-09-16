@@ -44,21 +44,44 @@ export default function App() {
     return DEFAULT_CONFIG;
   });
 
-  // Photo memories (15 screenshot memories)
+  // Photo memories (20 screenshot memories)
   const [memories, setMemories] = useState<PhotoMemory[]>(() => {
-    const saved = localStorage.getItem('pixel_romance_memories_v4');
+    const saved = localStorage.getItem('pixel_romance_memories_v5');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        // Ensure legacy 3-item unsplash list isn't stuck in localStorage
-        if (Array.isArray(parsed) && parsed.length >= 10 && !parsed[0]?.url?.includes('unsplash.com')) {
+        if (Array.isArray(parsed) && parsed.length >= 10) {
+          const existingUrls = new Set(parsed.map(p => p.url));
+          const missing = INITIAL_MEMORIES.filter(m => !existingUrls.has(m.url));
+          if (missing.length > 0) {
+            const merged = [...parsed, ...missing];
+            localStorage.setItem('pixel_romance_memories_v5', JSON.stringify(merged));
+            return merged;
+          }
           return parsed;
         }
       } catch (e) {
         console.error(e);
       }
     }
-    localStorage.setItem('pixel_romance_memories_v4', JSON.stringify(INITIAL_MEMORIES));
+
+    const savedV4 = localStorage.getItem('pixel_romance_memories_v4');
+    if (savedV4) {
+      try {
+        const parsed = JSON.parse(savedV4);
+        if (Array.isArray(parsed) && parsed.length >= 10) {
+          const existingUrls = new Set(parsed.map(p => p.url));
+          const missing = INITIAL_MEMORIES.filter(m => !existingUrls.has(m.url));
+          const merged = [...parsed, ...missing];
+          localStorage.setItem('pixel_romance_memories_v5', JSON.stringify(merged));
+          return merged;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    localStorage.setItem('pixel_romance_memories_v5', JSON.stringify(INITIAL_MEMORIES));
     return INITIAL_MEMORIES;
   });
 
@@ -88,7 +111,7 @@ export default function App() {
   const handleAddMemory = (newMem: PhotoMemory) => {
     const updated = [newMem, ...memories];
     setMemories(updated);
-    localStorage.setItem('pixel_romance_memories_v4', JSON.stringify(updated));
+    localStorage.setItem('pixel_romance_memories_v5', JSON.stringify(updated));
   };
 
   // Add custom flower

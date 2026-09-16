@@ -115,7 +115,7 @@ export const RECAP_GAMES: GameStat[] = [
     posterUrl: 'https://cdn2.steamgriddb.com/thumb/86899d0dde1205586ee4fbcee10351f2.jpg',
     commentary: '15 hours literally chained to each other! If one falls, both fall!',
     bonyReview: '★ 5/5 Stars. Symbolically accurate—Tea and bony are permanently chained together forever and there is no escape! 😂',
-    memoryHighlight: 'One of us tumbling down and dragging the other down with dramatic screams.',
+    memoryHighlight: 'One of us tumbling down and dragging the other down 😌.',
     achievement: '🏆 "Inseparable Bond": Surviving gravity and chain physics without rage-quitting.',
   },
   {
@@ -127,7 +127,7 @@ export const RECAP_GAMES: GameStat[] = [
     icon: '🦌',
     posterUrl: 'https://cdn2.steamgriddb.com/thumb/9df9d364565430870dc024c8fff5957d.png',
     commentary: '5.8 hours of creepy, stylish co-op exploration.',
-    bonyReview: '★ 5/5 Stars. Moody and captivating. Loved experiencing every second of this eerie journey with Tea.',
+    bonyReview: '★ 5/5 Stars. To short not enough time with my sidekick tea.',
     memoryHighlight: 'Navigating strange creatures together in tense, atmospheric environments.',
     achievement: '🏆 "Shadow Survivors": Conquered the haunting wilderness together.',
   },
@@ -140,8 +140,8 @@ export const RECAP_GAMES: GameStat[] = [
     icon: '🍳',
     posterUrl: 'https://cdn2.steamgriddb.com/thumb/1f248062cd07e3eeaa2428daea297ed5.png',
     commentary: '4 hours of hilarious kitchen chaos, flying lettuce, and accidental fires!',
-    bonyReview: '★ 5/5 Stars. Maximum panic! "WHERE IS THE RICE?! PASS THE PLATES!" 10/10 would cook in a hurricane again.',
-    memoryHighlight: 'Extinguishing kitchen fires while somehow serving 3-star meals right at the buzzer.',
+    bonyReview: '★ 5/5 Stars. No arguments 🤔.',
+    memoryHighlight: 'My novia sidekick dropping food of the map 😘.',
     achievement: '🏆 "Michelin Chaos Chefs": Zero kitchens destroyed (well, almost zero).',
   },
   {

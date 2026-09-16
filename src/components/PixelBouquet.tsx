@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { Sparkles, Heart, Gift, Plus, RefreshCw, X, Check } from 'lucide-react';
 import { FlowerItem } from '../types';
 import { sounds } from '../utils/audio';
+import { ScratchCouponCard } from './ScratchCouponCard';
 
 // Path of generated pixel bouquet
 const BOUQUET_IMG = '/src/assets/images/pixel_bouquet_1789436542627.jpg';
@@ -281,20 +282,17 @@ export const PixelBouquet: React.FC<PixelBouquetProps> = ({ flowers, onAddFlower
               "{selectedFlower.message}"
             </div>
 
-            {/* Redeemable Love Coupon Card */}
-            <div className="bg-amber-100 border-2 border-dashed border-amber-800 rounded-lg p-4 relative">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-pixel text-xs text-amber-950 font-bold">
-                  {selectedFlower.couponTitle}
-                </span>
-              </div>
-              <p className="text-xs text-amber-900 font-medium">
-                {selectedFlower.couponDescription}
-              </p>
-              <div className="mt-2 flex items-center justify-between text-[10px] text-amber-700 font-mono">
-                <span>Valid: Forever & Always</span>
-                <span>No Expiration Date ❤️</span>
-              </div>
+            {/* Interactive Scratch-off Love Voucher Card */}
+            <div className="mb-4">
+              <span className="font-pixel text-[11px] text-pink-900 font-bold block mb-1.5 flex items-center gap-1">
+                <span>🎟️ ATTACHED LOVE VOUCHER:</span>
+              </span>
+              <ScratchCouponCard
+                couponTitle={selectedFlower.couponTitle}
+                couponDescription={selectedFlower.couponDescription}
+                flowerId={selectedFlower.id}
+                flowerName={selectedFlower.name}
+              />
             </div>
 
             <div className="mt-5 text-center">
