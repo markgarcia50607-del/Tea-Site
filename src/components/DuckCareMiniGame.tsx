@@ -74,7 +74,7 @@ export const QUEST_ITEMS: QuestItemConfig[] = [
     title: 'Broken Heart',
     shortName: 'Broken Heart',
     image: ASSETS.brokenHeart,
-    hint: 'Break bony\'s heart by typing the secret forbidden words...',
+    hint: 'Break bony\'s heart with what Tea says every time we have to go to sleep...',
     description: 'Bony\'s fragile duck heart, broken into two!',
   },
   {
@@ -306,20 +306,20 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
   };
 
   // 1. Broken Heart Secret Phrase Logic
-  const SECRET_PHRASE = 'I dont love you';
+  const SECRET_PHRASE = 'I gotta go bony';
   const handleHeartbreakSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const cleanInput = heartbreakInput.trim().toLowerCase().replace(/['"]/g, '');
+    const cleanInput = heartbreakInput.trim().toLowerCase().replace(/['"]/g, '').replace(/\s+/g, ' ');
     const cleanTarget = SECRET_PHRASE.toLowerCase().replace(/['"]/g, '');
 
-    if (cleanInput === cleanTarget) {
+    if (cleanInput === cleanTarget || cleanInput === 'i gotta bony') {
       // Heartbreak success!
       setShowHeartbreakModal(false);
       setHeartbreakInput('');
       setHeartbreakError(null);
 
       playSound(ASSETS.quackOgg, 1.0);
-      setTemporaryDuckState(ASSETS.duckBrokenHeart, 'Why, Tea?!\nMy heart is shattered... 💔😭', 3000, 'hurt');
+      setTemporaryDuckState(ASSETS.duckBrokenHeart, 'Nooo, bedtime already?!\nMy heart is shattered... 💔😭', 3000, 'hurt');
       spawnFloatingFx('💔 HEART BROKEN! 💔', 50, 40);
 
       // Drop broken heart item in room if not yet collected
@@ -328,7 +328,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
       }
     } else {
       sounds.playBlip(300);
-      setHeartbreakError('That\'s not cruel enough! Try asking for a hint or think of what Tea says to hurt bony...');
+      setHeartbreakError('That\'s not it! Hint: Think of what Tea always says to bony when it\'s time to go to sleep...');
     }
   };
 
@@ -557,9 +557,9 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
   // Word breakdown for secret phrase blanks
   const SECRET_WORDS = [
     { word: 'I', startIndex: 0 },
-    { word: 'dont', startIndex: 2 },
-    { word: 'love', startIndex: 7 },
-    { word: 'you', startIndex: 12 },
+    { word: 'gotta', startIndex: 2 },
+    { word: 'go', startIndex: 8 },
+    { word: 'bony', startIndex: 11 },
   ];
 
   return (
@@ -1211,7 +1211,7 @@ export const DuckCareMiniGame: React.FC<DuckCareMiniGameProps> = ({
                 <span>💡 SECRET PHRASE CLUE:</span>
               </div>
               <p className="text-xs text-amber-900 leading-relaxed font-rounded">
-                What is the 4-word, 13-letter sentence that would crush bony's heart the most? It is the <strong>exact opposite</strong> of what you say to each other every day!
+                What is the 4-word phrase that crushes bony's heart almost every day before we say goodbye?
               </p>
             </div>
 

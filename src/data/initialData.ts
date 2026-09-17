@@ -221,7 +221,7 @@ export const INITIAL_STICKY_NOTES: StickyNote[] = [
   },
   {
     id: 'note-3',
-    content: "Playing alone was boring until you showed up... I guess you can stay 💚",
+    content: "Playing alone was boring until you showed up... you can stay 💚",
     author: "bony 🦆",
     color: 'green',
     timestamp: 'Treasured',
@@ -229,7 +229,7 @@ export const INITIAL_STICKY_NOTES: StickyNote[] = [
   },
   {
     id: 'note-4',
-    content: "Next co-op session: Palworld or Stardew? Or do I have to carry you through another game? 😜",
+    content: "Even when you forget about me im always thinking about you cabrona 🥺",
     author: "bony 🦆",
     color: 'purple',
     timestamp: 'Always',

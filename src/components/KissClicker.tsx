@@ -462,7 +462,7 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
                   </div>
                   <p className="text-[11px] font-pixel text-pink-950 font-bold mt-2.5 flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-                    Tea & bony's Secret Photo 💖
+                    Secret Photo 💖
                   </p>
                 </div>
               ) : (
@@ -583,7 +583,7 @@ export const KissClicker: React.FC<KissClickerProps> = ({ onBack }) => {
                 <span>{UNLOCK_KISS_THRESHOLD.toLocaleString()}+ KISSES UNLOCKED</span>
               </div>
               <h3 className="font-pixel text-lg text-pink-950 font-bold">
-                Tea & bony's Secret Treasure 💖
+                Bony's Secret Treasure 💖
               </h3>
             </div>
 
