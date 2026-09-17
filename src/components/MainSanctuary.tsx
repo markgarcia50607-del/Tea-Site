@@ -69,7 +69,7 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
         </h1>
 
         <p className="text-sm sm:text-base text-pink-800 font-medium max-w-xl mx-auto mb-5">
-          Happy Birthday, my sweet <span className="font-bold text-pink-950 underline decoration-pink-400">Tea</span>! Over 215 days together, from a random VRChat mining world to endless nights of gaming and laughter.
+          Happy Birthday, my sweet <span className="font-bold text-pink-950 underline decoration-pink-400">婷</span>! Over 220 days together, from a random VRChat mining world to endless nights of gaming and laughter.
         </p>
 
         {/* Romantic Whisper Widget */}
