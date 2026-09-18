@@ -175,7 +175,7 @@ export const YearlyRecap: React.FC<YearlyRecapProps> = ({ onBack }) => {
             </div>
 
             <span className="font-pixel text-xs bg-pink-200 text-pink-900 px-2.5 py-1 rounded border border-pink-800">
-              12 Titles
+              16 Titles
             </span>
           </div>
 
@@ -262,7 +262,7 @@ export const YearlyRecap: React.FC<YearlyRecapProps> = ({ onBack }) => {
             </div>
 
             <span className="font-pixel text-xs bg-purple-200 text-purple-950 px-2.5 py-1 rounded border border-purple-900">
-              3 Movies
+              5 Movies
             </span>
           </div>
 
