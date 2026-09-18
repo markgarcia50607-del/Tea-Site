@@ -44,9 +44,9 @@ export default function App() {
     return DEFAULT_CONFIG;
   });
 
-  // Photo memories (20 screenshot memories)
+  // Photo memories (39 screenshot memories)
   const [memories, setMemories] = useState<PhotoMemory[]>(() => {
-    const saved = localStorage.getItem('pixel_romance_memories_v5');
+    const saved = localStorage.getItem('pixel_romance_memories_v6');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -55,7 +55,7 @@ export default function App() {
           const missing = INITIAL_MEMORIES.filter(m => !existingUrls.has(m.url));
           if (missing.length > 0) {
             const merged = [...parsed, ...missing];
-            localStorage.setItem('pixel_romance_memories_v5', JSON.stringify(merged));
+            localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(merged));
             return merged;
           }
           return parsed;
@@ -65,15 +65,15 @@ export default function App() {
       }
     }
 
-    const savedV4 = localStorage.getItem('pixel_romance_memories_v4');
-    if (savedV4) {
+    const savedV5 = localStorage.getItem('pixel_romance_memories_v5');
+    if (savedV5) {
       try {
-        const parsed = JSON.parse(savedV4);
+        const parsed = JSON.parse(savedV5);
         if (Array.isArray(parsed) && parsed.length >= 10) {
           const existingUrls = new Set(parsed.map(p => p.url));
           const missing = INITIAL_MEMORIES.filter(m => !existingUrls.has(m.url));
           const merged = [...parsed, ...missing];
-          localStorage.setItem('pixel_romance_memories_v5', JSON.stringify(merged));
+          localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(merged));
           return merged;
         }
       } catch (e) {
@@ -81,7 +81,7 @@ export default function App() {
       }
     }
 
-    localStorage.setItem('pixel_romance_memories_v5', JSON.stringify(INITIAL_MEMORIES));
+    localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(INITIAL_MEMORIES));
     return INITIAL_MEMORIES;
   });
 

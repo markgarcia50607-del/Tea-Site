@@ -137,6 +137,82 @@ export const INITIAL_MEMORIES: PhotoMemory[] = [
     id: 'mem-ss19',
     url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss19.png',
   },
+  {
+    id: 'mem-ss20',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss20.jpg',
+  },
+  {
+    id: 'mem-ss21',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss21.jpg',
+  },
+  {
+    id: 'mem-ss22',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss22.jpg',
+  },
+  {
+    id: 'mem-ss23',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss23.jpg',
+  },
+  {
+    id: 'mem-ss24',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss24.png',
+  },
+  {
+    id: 'mem-ss25',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss25.jpg',
+  },
+  {
+    id: 'mem-ss26',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss26.jpg',
+  },
+  {
+    id: 'mem-ss27',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss27.jpg',
+  },
+  {
+    id: 'mem-ss28',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss28.jpg',
+  },
+  {
+    id: 'mem-ss29',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss29.jpg',
+  },
+  {
+    id: 'mem-ss30',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss30.jpg',
+  },
+  {
+    id: 'mem-ss31',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss31.jpg',
+  },
+  {
+    id: 'mem-ss32',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss32.jpg',
+  },
+  {
+    id: 'mem-ss33',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss33.jpg',
+  },
+  {
+    id: 'mem-ss34',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss34.jpg',
+  },
+  {
+    id: 'mem-ss35',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss35.jpg',
+  },
+  {
+    id: 'mem-ss36',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss36.jpg',
+  },
+  {
+    id: 'mem-ss37',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss37.jpg',
+  },
+  {
+    id: 'mem-ss38',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss38.jpg',
+  },
 ];
 
 export const INITIAL_FLOWERS: FlowerItem[] = [
