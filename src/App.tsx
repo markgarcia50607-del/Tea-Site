@@ -44,7 +44,7 @@ export default function App() {
     return DEFAULT_CONFIG;
   });
 
-  // Photo memories (39 screenshot memories)
+  // Photo memories (40 screenshot memories)
   const [memories, setMemories] = useState<PhotoMemory[]>(() => {
     const saved = localStorage.getItem('pixel_romance_memories_v6');
     if (saved) {

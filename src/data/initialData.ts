@@ -213,6 +213,10 @@ export const INITIAL_MEMORIES: PhotoMemory[] = [
     id: 'mem-ss38',
     url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss38.jpg',
   },
+  {
+    id: 'mem-ss39',
+    url: 'https://raw.githubusercontent.com/markgarcia50607-del/tea-site-images/main/ss39.png',
+  },
 ];
 
 export const INITIAL_FLOWERS: FlowerItem[] = [
