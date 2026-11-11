@@ -24,6 +24,11 @@ import {
 } from './data/initialData';
 import { HubTab, RelationshipConfig, PhotoMemory, FlowerItem, StickyNote } from './types';
 import { sounds } from './utils/audio';
+import {
+  subscribeToCloudMemories,
+  saveCloudMemory,
+  deleteCloudMemory,
+} from './firebase';
 
 export default function App() {
   // Question gate state: defaults to true on initial visit so the girlfriend takes the cute quiz
@@ -107,78 +112,67 @@ export default function App() {
     localStorage.setItem('pixel_romance_config_v3', JSON.stringify(newConfig));
   };
 
-  // Sync memories with backend API (anyone with the link can upload and see persisted memories)
-  const syncMemoriesWithServer = useCallback(async () => {
-    try {
-      const res = await fetch('/api/shared-memories');
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && Array.isArray(data.memories)) {
-        const serverCustomMemories: PhotoMemory[] = data.memories;
-        const deletedIds = new Set<string>(Array.isArray(data.deletedIds) ? data.deletedIds : []);
+  // Real-time Firebase Firestore synchronization across all devices and Vercel visitors
+  useEffect(() => {
+    const unsubscribe = subscribeToCloudMemories((cloudMemories, deletedPresetIds) => {
+      const deletedIds = new Set(deletedPresetIds);
 
-        setMemories(prev => {
-          const seen = new Set<string>();
-          const result: PhotoMemory[] = [];
+      setMemories(prev => {
+        const seen = new Set<string>();
+        const result: PhotoMemory[] = [];
 
-          // Server custom memories (user uploads and edited memories)
-          for (const m of serverCustomMemories) {
-            if (!deletedIds.has(m.id) && !seen.has(m.id)) {
-              seen.add(m.id);
-              result.push(m);
-            }
+        // 1. Cloud shared memories (dropped or edited by visitors across all browsers)
+        for (const m of cloudMemories) {
+          if (!deletedIds.has(m.id) && !seen.has(m.id)) {
+            seen.add(m.id);
+            result.push(m);
           }
+        }
 
-          // Existing memories from previous state
-          for (const m of prev) {
-            if (!deletedIds.has(m.id) && !seen.has(m.id)) {
-              seen.add(m.id);
-              result.push(m);
-            }
+        // 2. Default presets (unless deleted or replaced by custom upload)
+        for (const m of INITIAL_MEMORIES) {
+          if (!deletedIds.has(m.id) && !seen.has(m.id)) {
+            seen.add(m.id);
+            result.push(m);
           }
+        }
 
-          // Ensure default preset photos are included (unless deleted)
-          for (const m of INITIAL_MEMORIES) {
-            if (!deletedIds.has(m.id) && !seen.has(m.id)) {
-              seen.add(m.id);
-              result.push(m);
-            }
-          }
+        localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(result));
+        return result;
+      });
+    });
 
-          localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(result));
-          return result;
-        });
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  const handleRefresh = useCallback(() => {
+    const saved = localStorage.getItem('pixel_romance_memories_v6');
+    if (saved) {
+      try {
+        setMemories(JSON.parse(saved));
+      } catch (e) {
+        console.error(e);
       }
-    } catch (err) {
-      console.warn('Could not sync with /api/shared-memories:', err);
     }
   }, []);
 
-  // Sync on mount and visibility change
-  useEffect(() => {
-    syncMemoriesWithServer();
-
-    const interval = setInterval(syncMemoriesWithServer, 20000);
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        syncMemoriesWithServer();
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
-  }, [syncMemoriesWithServer]);
-
-  // Add photo memory (persists to backend server and mirrors to localStorage)
+  // Add photo memory (persists to Firebase Firestore + local cache)
   const handleAddMemory = async (newMem: PhotoMemory) => {
     // Immediate optimistic update
     const updated = [newMem, ...memories.filter(m => m.id !== newMem.id)];
     setMemories(updated);
     localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(updated));
 
+    // Save to Firestore cloud database
+    try {
+      await saveCloudMemory(newMem);
+    } catch (err) {
+      console.warn('Failed to save to Firestore:', err);
+    }
+
+    // Optional Express backend sync if running full-stack
     try {
       const payload: any = {
         caption: newMem.caption,
@@ -193,28 +187,13 @@ export default function App() {
         payload.url = newMem.url;
       }
 
-      const res = await fetch('/api/shared-memories', {
+      await fetch('/api/shared-memories', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.memory) {
-          const finalMem: PhotoMemory = data.memory;
-          setMemories(current => {
-            const next = [
-              finalMem,
-              ...current.filter(m => m.id !== newMem.id && m.id !== finalMem.id),
-            ];
-            localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(next));
-            return next;
-          });
-        }
-      }
-    } catch (err) {
-      console.error('Failed to post memory to server:', err);
+    } catch {
+      // Ignored on static hosts like Vercel where Firestore is primary
     }
   };
 
@@ -225,6 +204,12 @@ export default function App() {
       localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(next));
       return next;
     });
+
+    try {
+      await saveCloudMemory(updatedMem);
+    } catch (err) {
+      console.warn('Failed to update in Firestore:', err);
+    }
 
     try {
       const payload: any = {
@@ -238,25 +223,13 @@ export default function App() {
         payload.imageBase64 = updatedMem.url;
       }
 
-      const res = await fetch(`/api/shared-memories/${encodeURIComponent(updatedMem.id)}`, {
+      await fetch(`/api/shared-memories/${encodeURIComponent(updatedMem.id)}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.memory) {
-          const finalMem: PhotoMemory = data.memory;
-          setMemories(current => {
-            const next = current.map(m => (m.id === finalMem.id ? finalMem : m));
-            localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(next));
-            return next;
-          });
-        }
-      }
-    } catch (err) {
-      console.error('Failed to update memory on server:', err);
+    } catch {
+      // Ignored on static hosts
     }
   };
 
@@ -269,11 +242,17 @@ export default function App() {
     });
 
     try {
+      await deleteCloudMemory(id);
+    } catch (err) {
+      console.warn('Failed to delete in Firestore:', err);
+    }
+
+    try {
       await fetch(`/api/shared-memories/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
-    } catch (err) {
-      console.error('Failed to delete memory on server:', err);
+    } catch {
+      // Ignored on static hosts
     }
   };
 
@@ -382,7 +361,7 @@ export default function App() {
                 onUpdateMemory={handleUpdateMemory}
                 onDeleteMemory={handleDeleteMemory}
                 onBack={() => setCurrentTab('home')}
-                onRefresh={syncMemoriesWithServer}
+                onRefresh={handleRefresh}
               />
             )}
 

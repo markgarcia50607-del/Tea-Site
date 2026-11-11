@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "SharedMemory": {
+      "title": "SharedMemory",
+      "description": "A shared memory polaroid dropped by visitors or couple",
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 750000,
+          "description": "The image URL or web-optimized base64 image data"
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional message written on the bottom of the polaroid"
+        },
+        "uploader": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Who dropped the memory (bony, tea, both, custom)"
+        },
+        "uploaderName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Custom name or nickname if uploaded by friend"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Formatted date note"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when memory was dropped"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp when memory was last edited"
+        }
+      },
+      "required": ["url"]
+    },
+    "DeletedPreset": {
+      "title": "DeletedPreset",
+      "description": "Tracks deleted default preset memories",
+      "type": "object",
+      "properties": {
+        "memoryId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "ID of the deleted preset memory"
+        },
+        "deletedAt": {
+          "type": "number",
+          "description": "Timestamp when memory was removed"
+        }
+      },
+      "required": ["memoryId"]
+    }
+  },
+  "firestore": {
+    "/shared_memories/{memoryId}": {
+      "schema": "SharedMemory",
+      "description": "Collection of shared polaroid photo memories"
+    },
+    "/deleted_presets/{presetId}": {
+      "schema": "DeletedPreset",
+      "description": "Collection of deleted default preset memory IDs"
+    }
+  }
+}

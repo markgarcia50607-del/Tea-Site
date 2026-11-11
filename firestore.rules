@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMemory(data) {
+      return data.url is string &&
+        data.url.size() > 0 &&
+        data.url.size() <= 750000 &&
+        (!('caption' in data) || (data.caption is string && data.caption.size() <= 500)) &&
+        (!('uploader' in data) || (data.uploader is string && data.uploader.size() <= 50)) &&
+        (!('uploaderName' in data) || (data.uploaderName is string && data.uploaderName.size() <= 100)) &&
+        (!('date' in data) || (data.date is string && data.date.size() <= 50)) &&
+        (!('createdAt' in data) || (data.createdAt is number)) &&
+        (!('updatedAt' in data) || (data.updatedAt is number));
+    }
+
+    function isValidDeletedPreset(data) {
+      return data.memoryId is string &&
+        data.memoryId.size() > 0 &&
+        data.memoryId.size() <= 128 &&
+        (!('deletedAt' in data) || (data.deletedAt is number));
+    }
+
+    // Shared photo memories collection
+    match /shared_memories/{memoryId} {
+      allow read: if true;
+      allow create: if isValidId(memoryId) && isValidMemory(request.resource.data);
+      allow update: if isValidId(memoryId) && isValidMemory(request.resource.data);
+      allow delete: if isValidId(memoryId);
+    }
+
+    // Deleted default presets collection
+    match /deleted_presets/{presetId} {
+      allow read: if true;
+      allow create: if isValidId(presetId) && isValidDeletedPreset(request.resource.data);
+      allow update, delete: if isValidId(presetId);
+    }
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
