@@ -18,6 +18,10 @@
   font-family: 'M PLUS Rounded 1c', sans-serif;
 }
 
+.font-handwriting {
+  font-family: 'Caveat', 'Patrick Hand', cursive, sans-serif;
+}
+
 /* Pixel borders and shadows */
 .pixel-border {
   border-style: solid;

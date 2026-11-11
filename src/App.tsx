@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { PixelQuestionGate } from './components/PixelQuestionGate';
 import { MainSanctuary } from './components/MainSanctuary';
@@ -107,11 +107,174 @@ export default function App() {
     localStorage.setItem('pixel_romance_config_v3', JSON.stringify(newConfig));
   };
 
-  // Add photo memory
-  const handleAddMemory = (newMem: PhotoMemory) => {
-    const updated = [newMem, ...memories];
+  // Sync memories with backend API (anyone with the link can upload and see persisted memories)
+  const syncMemoriesWithServer = useCallback(async () => {
+    try {
+      const res = await fetch('/api/shared-memories');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.memories)) {
+        const serverCustomMemories: PhotoMemory[] = data.memories;
+        const deletedIds = new Set<string>(Array.isArray(data.deletedIds) ? data.deletedIds : []);
+
+        setMemories(prev => {
+          const seen = new Set<string>();
+          const result: PhotoMemory[] = [];
+
+          // Server custom memories (user uploads and edited memories)
+          for (const m of serverCustomMemories) {
+            if (!deletedIds.has(m.id) && !seen.has(m.id)) {
+              seen.add(m.id);
+              result.push(m);
+            }
+          }
+
+          // Existing memories from previous state
+          for (const m of prev) {
+            if (!deletedIds.has(m.id) && !seen.has(m.id)) {
+              seen.add(m.id);
+              result.push(m);
+            }
+          }
+
+          // Ensure default preset photos are included (unless deleted)
+          for (const m of INITIAL_MEMORIES) {
+            if (!deletedIds.has(m.id) && !seen.has(m.id)) {
+              seen.add(m.id);
+              result.push(m);
+            }
+          }
+
+          localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(result));
+          return result;
+        });
+      }
+    } catch (err) {
+      console.warn('Could not sync with /api/shared-memories:', err);
+    }
+  }, []);
+
+  // Sync on mount and visibility change
+  useEffect(() => {
+    syncMemoriesWithServer();
+
+    const interval = setInterval(syncMemoriesWithServer, 20000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncMemoriesWithServer();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [syncMemoriesWithServer]);
+
+  // Add photo memory (persists to backend server and mirrors to localStorage)
+  const handleAddMemory = async (newMem: PhotoMemory) => {
+    // Immediate optimistic update
+    const updated = [newMem, ...memories.filter(m => m.id !== newMem.id)];
     setMemories(updated);
-    localStorage.setItem('pixel_romance_memories_v5', JSON.stringify(updated));
+    localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(updated));
+
+    try {
+      const payload: any = {
+        caption: newMem.caption,
+        uploader: newMem.uploader,
+        uploaderName: newMem.uploaderName,
+        date: newMem.date,
+      };
+
+      if (newMem.url.startsWith('data:')) {
+        payload.imageBase64 = newMem.url;
+      } else {
+        payload.url = newMem.url;
+      }
+
+      const res = await fetch('/api/shared-memories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.memory) {
+          const finalMem: PhotoMemory = data.memory;
+          setMemories(current => {
+            const next = [
+              finalMem,
+              ...current.filter(m => m.id !== newMem.id && m.id !== finalMem.id),
+            ];
+            localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(next));
+            return next;
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Failed to post memory to server:', err);
+    }
+  };
+
+  // Update existing photo memory (caption, uploader, or image)
+  const handleUpdateMemory = async (updatedMem: PhotoMemory) => {
+    setMemories(prev => {
+      const next = prev.map(m => (m.id === updatedMem.id ? updatedMem : m));
+      localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(next));
+      return next;
+    });
+
+    try {
+      const payload: any = {
+        caption: updatedMem.caption,
+        uploader: updatedMem.uploader,
+        uploaderName: updatedMem.uploaderName,
+        url: updatedMem.url,
+      };
+
+      if (updatedMem.url.startsWith('data:')) {
+        payload.imageBase64 = updatedMem.url;
+      }
+
+      const res = await fetch(`/api/shared-memories/${encodeURIComponent(updatedMem.id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.memory) {
+          const finalMem: PhotoMemory = data.memory;
+          setMemories(current => {
+            const next = current.map(m => (m.id === finalMem.id ? finalMem : m));
+            localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(next));
+            return next;
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Failed to update memory on server:', err);
+    }
+  };
+
+  // Delete photo memory
+  const handleDeleteMemory = async (id: string) => {
+    setMemories(prev => {
+      const next = prev.filter(m => m.id !== id);
+      localStorage.setItem('pixel_romance_memories_v6', JSON.stringify(next));
+      return next;
+    });
+
+    try {
+      await fetch(`/api/shared-memories/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+    } catch (err) {
+      console.error('Failed to delete memory on server:', err);
+    }
   };
 
   // Add custom flower
@@ -216,7 +379,10 @@ export default function App() {
               <PhotoAlbum
                 memories={memories}
                 onAddMemory={handleAddMemory}
+                onUpdateMemory={handleUpdateMemory}
+                onDeleteMemory={handleDeleteMemory}
                 onBack={() => setCurrentTab('home')}
+                onRefresh={syncMemoriesWithServer}
               />
             )}
 

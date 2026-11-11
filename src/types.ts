@@ -31,9 +31,12 @@ export interface PhotoMemory {
   url: string;
   title?: string;
   date?: string;
-  caption?: string;
+  caption?: string; // Message displayed on the bottom part of the polaroid
   tag?: string;
   likes?: number;
+  uploader?: 'bony' | 'tea' | 'both' | 'custom' | string;
+  uploaderName?: string;
+  createdAt?: number;
 }
 
 export interface FlowerItem {
