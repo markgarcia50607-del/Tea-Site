@@ -258,12 +258,12 @@ app.delete('/api/shared-memories/:id', (req, res) => {
 // Setup Vite middleware in dev or static server in prod
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
-  const distExists = fs.existsSync(path.resolve(process.cwd(), 'dist', 'index.html'));
 
-  if (isProd || distExists) {
-    app.use(express.static(path.resolve(process.cwd(), 'dist')));
+  if (isProd) {
+    const distPath = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distPath));
     app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(process.cwd(), 'dist', 'index.html'));
+      res.sendFile(path.resolve(distPath, 'index.html'));
     });
   } else {
     const vite = await createViteServer({
