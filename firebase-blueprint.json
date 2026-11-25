@@ -57,6 +57,152 @@
         }
       },
       "required": ["memoryId"]
+    },
+    "WrappedItem": {
+      "title": "WrappedItem",
+      "description": "A custom movie, TV show, or game added to Couple Wrapped",
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "type": "string",
+          "enum": ["game", "movie", "show"],
+          "maxLength": 20,
+          "description": "Category of the wrapped entry"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Title of the movie, show, or game"
+        },
+        "year": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Release year or era label"
+        },
+        "posterUrl": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Poster or cover art image URL"
+        },
+        "genre": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Genre or category tags"
+        },
+        "hours": {
+          "type": "number",
+          "description": "Numeric hours played for games"
+        },
+        "hoursDisplay": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Display string for hours played"
+        },
+        "icon": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Emoji icon for the entry"
+        },
+        "watchDateNote": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Date night or session label"
+        },
+        "synopsis": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Summary, synopsis, or shared memory"
+        },
+        "addedBy": {
+          "type": "string",
+          "enum": ["bony", "tea", "both"],
+          "maxLength": 20,
+          "description": "Who added the title to Couple Wrapped"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when added"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp when last updated"
+        }
+      },
+      "required": ["mediaType", "title", "posterUrl", "addedBy", "createdAt"]
+    },
+    "WrappedFeedback": {
+      "title": "WrappedFeedback",
+      "description": "Synced ratings and reviews from bony and Tea for any game, movie, or show",
+      "type": "object",
+      "properties": {
+        "teaRating": {
+          "type": "number",
+          "description": "Tea's star rating (0.5 to 5)"
+        },
+        "teaReview": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Tea's personal review text"
+        },
+        "teaUpdatedAt": {
+          "type": "number",
+          "description": "Timestamp when Tea updated her review"
+        },
+        "bonyRating": {
+          "type": "number",
+          "description": "bony's star rating (0.5 to 5)"
+        },
+        "bonyReview": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "bony's personal review text"
+        },
+        "bonyUpdatedAt": {
+          "type": "number",
+          "description": "Timestamp when bony updated his review"
+        },
+        "hoursOverride": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional updated hours played display"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last modification timestamp"
+        }
+      }
+    },
+    "WrappedComment": {
+      "title": "WrappedComment",
+      "description": "A comment left by bony or Tea on any Couple Wrapped item",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the game, movie, or show being commented on"
+        },
+        "author": {
+          "type": "string",
+          "enum": ["bony", "tea"],
+          "maxLength": 20,
+          "description": "Author of the comment"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Comment body"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when comment was posted"
+        }
+      },
+      "required": ["itemId", "author", "text", "createdAt"]
     }
   },
   "firestore": {
@@ -67,6 +213,18 @@
     "/deleted_presets/{presetId}": {
       "schema": "DeletedPreset",
       "description": "Collection of deleted default preset memory IDs"
+    },
+    "/wrapped_items/{itemId}": {
+      "schema": "WrappedItem",
+      "description": "Collection of custom movies, TV shows, and games added to Couple Wrapped"
+    },
+    "/wrapped_feedback/{itemId}": {
+      "schema": "WrappedFeedback",
+      "description": "Synced ratings and reviews by bony and Tea keyed by item ID"
+    },
+    "/wrapped_comments/{commentId}": {
+      "schema": "WrappedComment",
+      "description": "Synced discussion comments on Couple Wrapped items"
     }
   }
 }

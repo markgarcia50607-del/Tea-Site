@@ -2,8 +2,21 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
     function isValidId(id) {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
     }
 
     function isValidMemory(data) {
@@ -25,24 +38,96 @@ service cloud.firestore {
         (!('deletedAt' in data) || (data.deletedAt is number));
     }
 
-    // Shared photo memories collection
+    function isValidWrappedItem(data) {
+      return data.keys().hasAll(['mediaType', 'title', 'posterUrl', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly([
+          'mediaType', 'title', 'year', 'posterUrl', 'genre',
+          'hours', 'hoursDisplay', 'icon', 'watchDateNote',
+          'synopsis', 'addedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.mediaType in ['game', 'movie', 'show'] &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.posterUrl is string && data.posterUrl.size() <= 2000 &&
+        data.addedBy in ['bony', 'tea', 'both'] &&
+        data.createdAt is number &&
+        (!('year' in data) || (data.year is string && data.year.size() <= 40)) &&
+        (!('genre' in data) || (data.genre is string && data.genre.size() <= 120)) &&
+        (!('hours' in data) || (data.hours is number && data.hours >= 0 && data.hours <= 100000)) &&
+        (!('hoursDisplay' in data) || (data.hoursDisplay is string && data.hoursDisplay.size() <= 40)) &&
+        (!('icon' in data) || (data.icon is string && data.icon.size() <= 20)) &&
+        (!('watchDateNote' in data) || (data.watchDateNote is string && data.watchDateNote.size() <= 120)) &&
+        (!('synopsis' in data) || (data.synopsis is string && data.synopsis.size() <= 1500)) &&
+        (!('updatedAt' in data) || (data.updatedAt is number));
+    }
+
+    function isValidWrappedFeedback(data) {
+      return data.keys().hasOnly([
+          'teaRating', 'teaReview', 'teaUpdatedAt',
+          'bonyRating', 'bonyReview', 'bonyUpdatedAt',
+          'hoursOverride', 'updatedAt'
+        ]) &&
+        (!('teaRating' in data) || (data.teaRating is number && data.teaRating >= 0 && data.teaRating <= 5)) &&
+        (!('teaReview' in data) || (data.teaReview is string && data.teaReview.size() <= 1000)) &&
+        (!('teaUpdatedAt' in data) || (data.teaUpdatedAt is number)) &&
+        (!('bonyRating' in data) || (data.bonyRating is number && data.bonyRating >= 0 && data.bonyRating <= 5)) &&
+        (!('bonyReview' in data) || (data.bonyReview is string && data.bonyReview.size() <= 1000)) &&
+        (!('bonyUpdatedAt' in data) || (data.bonyUpdatedAt is number)) &&
+        (!('hoursOverride' in data) || (data.hoursOverride is string && data.hoursOverride.size() <= 40)) &&
+        (!('updatedAt' in data) || (data.updatedAt is number));
+    }
+
+    function isValidWrappedComment(data) {
+      return data.keys().hasAll(['itemId', 'author', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['itemId', 'author', 'text', 'createdAt']) &&
+        isValidId(data.itemId) &&
+        data.author in ['bony', 'tea'] &&
+        data.text is string && data.text.size() > 0 && data.text.size() <= 1000 &&
+        data.createdAt is number;
+    }
+
+    // Shared photo memories collection (open link collaboration)
     match /shared_memories/{memoryId} {
       allow read: if true;
-      allow create: if isValidId(memoryId) && isValidMemory(request.resource.data);
-      allow update: if isValidId(memoryId) && isValidMemory(request.resource.data);
+      allow create: if isValidId(memoryId) && isValidMemory(incoming());
+      allow update: if isValidId(memoryId) && isValidMemory(incoming());
       allow delete: if isValidId(memoryId);
     }
 
     // Deleted default presets collection
     match /deleted_presets/{presetId} {
       allow read: if true;
-      allow create: if isValidId(presetId) && isValidDeletedPreset(request.resource.data);
+      allow create: if isValidId(presetId) && isValidDeletedPreset(incoming());
       allow update, delete: if isValidId(presetId);
     }
 
-    // Global default deny
-    match /{document=**} {
-      allow read, write: if false;
+    // Custom movies, shows, and games added to Couple Wrapped
+    match /wrapped_items/{itemId} {
+      allow read: if true;
+      allow create: if isValidId(itemId) && isValidWrappedItem(incoming());
+      allow update: if isValidId(itemId) && isValidWrappedItem(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(itemId);
+    }
+
+    // Synced reviews & ratings by bony and Tea
+    match /wrapped_feedback/{itemId} {
+      allow read: if true;
+      allow create: if isValidId(itemId) && isValidWrappedFeedback(incoming());
+      allow update: if isValidId(itemId) && isValidWrappedFeedback(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'teaRating', 'teaReview', 'teaUpdatedAt',
+          'bonyRating', 'bonyReview', 'bonyUpdatedAt',
+          'hoursOverride', 'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId);
+    }
+
+    // Synced discussion comments on Couple Wrapped items
+    match /wrapped_comments/{commentId} {
+      allow read: if true;
+      allow create: if isValidId(commentId) && isValidWrappedComment(incoming());
+      allow update: if false;
+      allow delete: if isValidId(commentId);
     }
   }
 }

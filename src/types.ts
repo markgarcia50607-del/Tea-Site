@@ -89,6 +89,9 @@ export interface GameStat {
   bonyReview: string;
   memoryHighlight: string;
   achievement: string;
+  isCustom?: boolean;
+  addedBy?: 'bony' | 'tea' | 'both';
+  createdAt?: number;
 }
 
 export interface MovieStat {
@@ -103,4 +106,60 @@ export interface MovieStat {
   teaReaction?: string;
   teaRating?: number;
   teaReview?: string;
+  mediaType?: 'movie' | 'show';
+  genre?: string;
+  isCustom?: boolean;
+  addedBy?: 'bony' | 'tea' | 'both';
+  createdAt?: number;
+}
+
+export type WrappedMediaType = 'movie' | 'show' | 'game';
+export type WrappedPersona = 'bony' | 'tea';
+
+export interface WrappedMediaItem {
+  id: string;
+  mediaType: WrappedMediaType;
+  title: string;
+  year?: string;
+  posterUrl: string;
+  genre?: string;
+  hours?: number;
+  hoursDisplay?: string;
+  icon?: string;
+  watchDateNote?: string;
+  synopsis?: string;
+  addedBy: 'bony' | 'tea' | 'both';
+  createdAt: number;
+  updatedAt?: number;
+}
+
+export interface WrappedFeedback {
+  itemId: string;
+  teaRating?: number;
+  teaReview?: string;
+  teaUpdatedAt?: number;
+  bonyRating?: number;
+  bonyReview?: string;
+  bonyUpdatedAt?: number;
+  hoursOverride?: string;
+  updatedAt?: number;
+}
+
+export interface WrappedComment {
+  id: string;
+  itemId: string;
+  author: WrappedPersona;
+  text: string;
+  createdAt: number;
+}
+
+export interface MediaSearchResult {
+  externalId: string;
+  mediaType: WrappedMediaType;
+  title: string;
+  year?: string;
+  posterUrl: string;
+  genre?: string;
+  synopsis: string;
+  sourceLabel: string;
 }
