@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { HubTab, RelationshipConfig } from '../types';
 import { sounds } from '../utils/audio';
+import { FutureWatchlistPlans } from './FutureWatchlistPlans';
 
 const DUCK_FROG_ICON = '/src/assets/images/duck_frog_pixel_1789436520130.jpg';
 
@@ -250,6 +251,9 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Main Page Section: Future Movies, TV Shows, Games & Plans */}
+      <FutureWatchlistPlans />
 
       {/* The 4 Big Squares Grid requested by user */}
       <div>

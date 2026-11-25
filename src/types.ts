@@ -163,3 +163,24 @@ export interface MediaSearchResult {
   synopsis: string;
   sourceLabel: string;
 }
+
+export type FuturePlanCategory = 'movie' | 'show' | 'game' | 'plan';
+export type FuturePlanPriority = 'must' | 'soon' | 'dream';
+
+export interface FuturePlanItem {
+  id: string;
+  category: FuturePlanCategory;
+  title: string;
+  notes?: string;
+  targetWhen?: string;
+  posterUrl?: string;
+  genre?: string;
+  priority?: FuturePlanPriority;
+  addedBy: 'bony' | 'tea' | 'both';
+  completed: boolean;
+  completedBy?: 'bony' | 'tea' | 'both' | '';
+  completedAt?: number;
+  createdAt: number;
+  updatedAt?: number;
+}
+

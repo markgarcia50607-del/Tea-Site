@@ -203,6 +203,80 @@
         }
       },
       "required": ["itemId", "author", "text", "createdAt"]
+    },
+    "FuturePlanItem": {
+      "title": "FuturePlanItem",
+      "description": "A shared future movie, TV show, game, or real-life couple plan to track together",
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["movie", "show", "game", "plan"],
+          "maxLength": 20,
+          "description": "Whether this item is a movie, TV show, game, or future plan"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Title of the movie, show, game, or future plan"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional notes, details, or why we want to do it"
+        },
+        "targetWhen": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional release year, timeframe, or target date label"
+        },
+        "posterUrl": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional poster or cover image URL"
+        },
+        "genre": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional genre or plan type"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["must", "soon", "dream"],
+          "maxLength": 20,
+          "description": "Priority level for the watchlist or plan"
+        },
+        "addedBy": {
+          "type": "string",
+          "enum": ["bony", "tea", "both"],
+          "maxLength": 20,
+          "description": "Who added the item"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the movie/show/game/plan has been completed"
+        },
+        "completedBy": {
+          "type": "string",
+          "enum": ["bony", "tea", "both", ""],
+          "maxLength": 20,
+          "description": "Who marked the item completed"
+        },
+        "completedAt": {
+          "type": "number",
+          "description": "Timestamp when marked completed"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when item was added"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp when item was last updated"
+        }
+      },
+      "required": ["category", "title", "addedBy", "completed", "createdAt"]
     }
   },
   "firestore": {
@@ -225,6 +299,10 @@
     "/wrapped_comments/{commentId}": {
       "schema": "WrappedComment",
       "description": "Synced discussion comments on Couple Wrapped items"
+    },
+    "/future_plans/{planId}": {
+      "schema": "FuturePlanItem",
+      "description": "Shared future movies, TV shows, games, and couple plans list"
     }
   }
 }

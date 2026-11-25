@@ -8,7 +8,13 @@ import {
   setDoc,
   deleteDoc,
 } from 'firebase/firestore';
-import { PhotoMemory, WrappedComment, WrappedFeedback, WrappedMediaItem } from './types';
+import {
+  FuturePlanItem,
+  PhotoMemory,
+  WrappedComment,
+  WrappedFeedback,
+  WrappedMediaItem,
+} from './types';
 import firebaseConfig from '../firebase-applet-config.json';
 
 // Initialize Firebase App
@@ -78,6 +84,7 @@ const DELETED_PRESETS_COLLECTION = 'deleted_presets';
 const WRAPPED_ITEMS_COLLECTION = 'wrapped_items';
 const WRAPPED_FEEDBACK_COLLECTION = 'wrapped_feedback';
 const WRAPPED_COMMENTS_COLLECTION = 'wrapped_comments';
+const FUTURE_PLANS_COLLECTION = 'future_plans';
 
 /**
  * Real-time listener for shared memories and deleted presets.
@@ -390,3 +397,95 @@ export async function deleteWrappedComment(commentId: string): Promise<void> {
     throw err;
   }
 }
+
+/**
+ * Real-time listener for shared Future Watchlist & Plans on the main page.
+ */
+export function subscribeToFuturePlans(
+  onPlans: (plans: FuturePlanItem[]) => void
+): () => void {
+  const unsub = onSnapshot(
+    collection(db, FUTURE_PLANS_COLLECTION),
+    snapshot => {
+      const plans: FuturePlanItem[] = [];
+      snapshot.forEach(docSnap => {
+        const d = docSnap.data();
+        plans.push({
+          id: docSnap.id,
+          category: d.category || 'plan',
+          title: String(d.title || 'Untitled'),
+          notes: d.notes,
+          targetWhen: d.targetWhen,
+          posterUrl: d.posterUrl,
+          genre: d.genre,
+          priority: d.priority,
+          addedBy: d.addedBy || 'bony',
+          completed: Boolean(d.completed),
+          completedBy: d.completedBy || '',
+          completedAt: typeof d.completedAt === 'number' ? d.completedAt : undefined,
+          createdAt: Number(d.createdAt || 0),
+          updatedAt: typeof d.updatedAt === 'number' ? d.updatedAt : undefined,
+        });
+      });
+      plans.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+      onPlans(plans);
+    },
+    err => {
+      handleFirestoreError(err, OperationType.GET, FUTURE_PLANS_COLLECTION);
+    }
+  );
+
+  return () => unsub();
+}
+
+/**
+ * Add or update a Future Watchlist / Plan item in Firestore
+ */
+export async function saveFuturePlan(item: FuturePlanItem): Promise<void> {
+  const path = `${FUTURE_PLANS_COLLECTION}/${item.id}`;
+  try {
+    const payload: Record<string, any> = {
+      category: item.category,
+      title: item.title.trim().slice(0, 200),
+      addedBy: item.addedBy,
+      completed: Boolean(item.completed),
+      createdAt: item.createdAt || Date.now(),
+      updatedAt: Date.now(),
+    };
+    if (item.notes && item.notes.trim()) payload.notes = item.notes.trim().slice(0, 1000);
+    if (item.targetWhen && item.targetWhen.trim()) {
+      payload.targetWhen = item.targetWhen.trim().slice(0, 80);
+    }
+    if (item.posterUrl && item.posterUrl.trim()) {
+      payload.posterUrl = item.posterUrl.trim().slice(0, 2000);
+    }
+    if (item.genre && item.genre.trim()) payload.genre = item.genre.trim().slice(0, 120);
+    if (item.priority) payload.priority = item.priority;
+    if (item.completed && item.completedBy) payload.completedBy = item.completedBy;
+    if (item.completed && typeof item.completedAt === 'number') {
+      payload.completedAt = item.completedAt;
+    }
+
+    await setDoc(doc(db, FUTURE_PLANS_COLLECTION, item.id), payload);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
+    throw err;
+  }
+}
+
+/**
+ * Delete a Future Watchlist / Plan item from Firestore
+ */
+export async function deleteFuturePlan(planId: string): Promise<void> {
+  const path = `${FUTURE_PLANS_COLLECTION}/${planId}`;
+  try {
+    await deleteDoc(doc(db, FUTURE_PLANS_COLLECTION, planId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+    throw err;
+  }
+}
+
