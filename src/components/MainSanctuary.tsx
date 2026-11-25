@@ -253,7 +253,7 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
       </div>
 
       {/* Main Page Section: Future Movies, TV Shows, Games & Plans */}
-      <FutureWatchlistPlans />
+      <FutureWatchlistPlans onOpenWrapped={() => onSelectTab('recap')} />
 
       {/* The 4 Big Squares Grid requested by user */}
       <div>

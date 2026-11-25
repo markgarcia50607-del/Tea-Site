@@ -15,12 +15,19 @@ import {
   CheckCircle2,
   Circle,
   ArrowLeft,
+  ArrowRight,
+  Star,
+  Clock,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   FuturePlanCategory,
   FuturePlanItem,
   FuturePlanPriority,
   MediaSearchResult,
+  WrappedFeedback,
+  WrappedMediaItem,
+  WrappedMediaType,
   WrappedPersona,
 } from '../types';
 import { searchMediaCatalog } from '../utils/mediaSearch';
@@ -28,6 +35,8 @@ import { sounds } from '../utils/audio';
 import {
   deleteFuturePlan,
   saveFuturePlan,
+  saveWrappedFeedback,
+  saveWrappedItem,
   subscribeToFuturePlans,
 } from '../firebase';
 
@@ -121,7 +130,15 @@ const PlanPoster: React.FC<PlanPosterProps> = ({ src, alt, category }) => {
   );
 };
 
-export const FutureWatchlistPlans: React.FC = () => {
+interface FutureWatchlistPlansProps {
+  onOpenWrapped?: () => void;
+}
+
+const HOURS_QUICK_PICKS = ['2 hrs', '5 hrs', '10 hrs', '25 hrs', '50+ hrs'];
+
+export const FutureWatchlistPlans: React.FC<FutureWatchlistPlansProps> = ({
+  onOpenWrapped,
+}) => {
   const [plans, setPlans] = useState<FuturePlanItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -175,6 +192,23 @@ export const FutureWatchlistPlans: React.FC = () => {
   // Inline delete confirm
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Completion confirmation modal (for movie / show / game)
+  const [completingItem, setCompletingItem] = useState<FuturePlanItem | null>(null);
+  const [addToWrapped, setAddToWrapped] = useState(true);
+  const [removeAfterComplete, setRemoveAfterComplete] = useState(false);
+  const [wrappedHoursDisplay, setWrappedHoursDisplay] = useState('5 hrs');
+  const [wrappedWatchNote, setWrappedWatchNote] = useState('');
+  const [wrappedRating, setWrappedRating] = useState<number>(5);
+  const [wrappedReview, setWrappedReview] = useState('');
+  const [wrappedReviewer, setWrappedReviewer] = useState<'bony' | 'tea' | 'both'>(
+    activePersona
+  );
+  const [isConfirmingComplete, setIsConfirmingComplete] = useState(false);
+  const [completionBanner, setCompletionBanner] = useState<{
+    message: string;
+    addedToWrapped: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const unsub = subscribeToFuturePlans(items => {
@@ -324,7 +358,28 @@ export const FutureWatchlistPlans: React.FC = () => {
     }
   };
 
+  const openCompletionModal = (item: FuturePlanItem) => {
+    sounds.playBlip(680);
+    setCompletingItem(item);
+    setAddToWrapped(true);
+    setRemoveAfterComplete(false);
+    setWrappedHoursDisplay('5 hrs');
+    setWrappedWatchNote(
+      item.category === 'show' ? 'Series Binge Date' : 'Movie Date Night'
+    );
+    setWrappedRating(5);
+    setWrappedReview('');
+    setWrappedReviewer(activePersona);
+  };
+
   const handleToggleComplete = async (item: FuturePlanItem) => {
+    // If marking a movie, show, or game as completed for the first time,
+    // ask for confirmation and whether to add to Couple Wrapped.
+    if (!item.completed && item.category !== 'plan') {
+      openCompletionModal(item);
+      return;
+    }
+
     const nextCompleted = !item.completed;
     sounds.playBlip(nextCompleted ? 780 : 500);
     if (nextCompleted) {
@@ -338,6 +393,99 @@ export const FutureWatchlistPlans: React.FC = () => {
       updatedAt: Date.now(),
     };
     await saveFuturePlan(updated);
+  };
+
+  const handleConfirmCompletion = async () => {
+    if (!completingItem || isConfirmingComplete) return;
+    setIsConfirmingComplete(true);
+    sounds.playVictory();
+
+    const item = completingItem;
+    const now = Date.now();
+
+    try {
+      if (addToWrapped && item.category !== 'plan') {
+        const mediaType: WrappedMediaType = item.category;
+        const wrappedId = `wrapped-${mediaType}-${now}-${Math.random()
+          .toString(36)
+          .slice(2, 7)}`;
+        const parsedHours = parseFloat(wrappedHoursDisplay.replace(/[^0-9.]/g, ''));
+        const extractedYear =
+          item.targetWhen && /^\d{4}$/.test(item.targetWhen.trim())
+            ? item.targetWhen.trim()
+            : undefined;
+
+        const wrappedItem: WrappedMediaItem = {
+          id: wrappedId,
+          mediaType,
+          title: item.title,
+          year: extractedYear,
+          posterUrl: item.posterUrl || '',
+          genre: item.genre || undefined,
+          hours:
+            mediaType === 'game'
+              ? Number.isFinite(parsedHours)
+                ? parsedHours
+                : 1
+              : undefined,
+          hoursDisplay:
+            mediaType === 'game' ? wrappedHoursDisplay.trim() || '1 hr' : undefined,
+          icon: mediaType === 'game' ? '🎮' : mediaType === 'show' ? '📺' : '🎬',
+          watchDateNote:
+            mediaType !== 'game'
+              ? wrappedWatchNote.trim() ||
+                (mediaType === 'show' ? 'Series Watchlist' : 'Movie Date Night')
+              : undefined,
+          synopsis: item.notes?.trim() || undefined,
+          addedBy: wrappedReviewer,
+          createdAt: now,
+        };
+
+        await saveWrappedItem(wrappedItem);
+
+        const trimmedReview = wrappedReview.trim();
+        if (trimmedReview || wrappedRating > 0) {
+          const patch: Partial<Omit<WrappedFeedback, 'itemId'>> = {};
+          if (wrappedReviewer === 'tea' || wrappedReviewer === 'both') {
+            patch.teaRating = wrappedRating;
+            if (trimmedReview) patch.teaReview = trimmedReview;
+            patch.teaUpdatedAt = now;
+          }
+          if (wrappedReviewer === 'bony' || wrappedReviewer === 'both') {
+            patch.bonyRating = wrappedRating;
+            if (trimmedReview) patch.bonyReview = trimmedReview;
+            patch.bonyUpdatedAt = now;
+          }
+          await saveWrappedFeedback(wrappedId, patch);
+        }
+      }
+
+      if (removeAfterComplete) {
+        await deleteFuturePlan(item.id);
+      } else {
+        await saveFuturePlan({
+          ...item,
+          completed: true,
+          completedBy: activePersona,
+          completedAt: now,
+          updatedAt: now,
+        });
+      }
+
+      setCompletionBanner({
+        addedToWrapped: addToWrapped,
+        message: addToWrapped
+          ? removeAfterComplete
+            ? `Added "${item.title}" to Couple Wrapped and removed it from the Future List.`
+            : `Marked "${item.title}" as Done and added it to Couple Wrapped!`
+          : removeAfterComplete
+          ? `Removed "${item.title}" from the Future List.`
+          : `Marked "${item.title}" as Done!`,
+      });
+      setCompletingItem(null);
+    } finally {
+      setIsConfirmingComplete(false);
+    }
   };
 
   const handleDelete = async (planId: string) => {
@@ -554,6 +702,39 @@ export const FutureWatchlistPlans: React.FC = () => {
         ))}
       </div>
 
+      {/* Completion Confirmation Toast Banner */}
+      {completionBanner && (
+        <div className="bg-emerald-50 border-2 border-emerald-500 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-950 animate-in fade-in">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="font-medium">{completionBanner.message}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {completionBanner.addedToWrapped && onOpenWrapped && (
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playBlip(700);
+                  onOpenWrapped();
+                }}
+                className="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white font-pixel text-[10px] rounded-lg border border-purple-950 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+              >
+                <span>View Couple Wrapped</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setCompletionBanner(null)}
+              className="text-emerald-700 hover:text-emerald-950 p-1 cursor-pointer"
+              aria-label="Dismiss message"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* List Body */}
       {!isLoaded ? (
         <div className="py-10 text-center space-y-2 text-pink-800">
@@ -702,6 +883,16 @@ export const FutureWatchlistPlans: React.FC = () => {
                       </div>
                     ) : (
                       <>
+                        {item.completed && item.category !== 'plan' && (
+                          <button
+                            type="button"
+                            onClick={() => openCompletionModal(item)}
+                            className="text-[11px] font-medium text-purple-700 hover:text-purple-950 flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-purple-100 cursor-pointer"
+                          >
+                            <Sparkles className="w-3 h-3" />
+                            <span>Add to Wrapped</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
@@ -1145,6 +1336,311 @@ export const FutureWatchlistPlans: React.FC = () => {
                 </div>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* COMPLETION CONFIRMATION & COUPLE WRAPPED MODAL */}
+      {completingItem && (
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+          onClick={() => !isConfirmingComplete && setCompletingItem(null)}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="bg-pink-50 border-4 border-pink-950 rounded-2xl pixel-shadow-lg max-w-lg w-full p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 space-y-4"
+          >
+            <div className="flex items-center justify-between border-b-2 border-pink-200 pb-3">
+              <h3 className="font-pixel text-sm sm:text-base text-pink-950 font-bold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>
+                  Finished {CATEGORY_META[completingItem.category].label}?
+                </span>
+              </h3>
+              <button
+                type="button"
+                disabled={isConfirmingComplete}
+                onClick={() => setCompletingItem(null)}
+                className="w-8 h-8 rounded-full bg-pink-200 hover:bg-pink-300 border-2 border-pink-900 text-pink-950 flex items-center justify-center cursor-pointer"
+                aria-label="Close confirmation modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Item Summary */}
+            <div className="bg-white border-2 border-pink-900 rounded-xl p-3 flex items-center gap-3 pixel-shadow-sm">
+              <PlanPoster
+                src={completingItem.posterUrl}
+                alt={completingItem.title}
+                category={completingItem.category}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="text-[10px] font-pixel text-pink-700 font-bold">
+                  {CATEGORY_META[completingItem.category].label}
+                  {completingItem.targetWhen ? ` · ${completingItem.targetWhen}` : ''}
+                </div>
+                <h4 className="font-pixel text-sm text-pink-950 font-bold truncate">
+                  {completingItem.title}
+                </h4>
+                {completingItem.notes && (
+                  <p className="text-xs text-gray-600 line-clamp-2 mt-0.5">
+                    {completingItem.notes}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Question 1: Add to Couple Wrapped? */}
+            <div className="bg-purple-50 border-2 border-purple-300 rounded-xl p-3.5 space-y-3">
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={addToWrapped}
+                  onChange={e => {
+                    sounds.playBlip(620);
+                    setAddToWrapped(e.target.checked);
+                  }}
+                  className="mt-0.5 w-4 h-4 accent-purple-600 rounded cursor-pointer"
+                />
+                <div>
+                  <span className="font-pixel text-xs text-purple-950 font-bold block">
+                    Add "{completingItem.title}" to Couple Wrapped?
+                  </span>
+                  <span className="text-[11px] text-purple-800">
+                    Saves it to our Couple Wrapped showcase with optional rating & review.
+                  </span>
+                </div>
+              </label>
+
+              {addToWrapped && (
+                <div className="space-y-3 pt-2 border-t border-purple-200">
+                  {/* Who is logging/reviewing */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-pixel text-purple-900 mr-1">
+                      Reviewing as:
+                    </span>
+                    {(['bony', 'tea', 'both'] as const).map(who => (
+                      <button
+                        key={who}
+                        type="button"
+                        onClick={() => {
+                          sounds.playBlip(580);
+                          setWrappedReviewer(who);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-pixel border cursor-pointer ${
+                          wrappedReviewer === who
+                            ? 'bg-purple-600 text-white border-purple-950'
+                            : 'bg-white text-purple-950 border-purple-300'
+                        }`}
+                      >
+                        {who === 'bony' ? '🦆 bony' : who === 'tea' ? '🌸 Tea' : '💖 Both'}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Hours (for games) OR Watch Note (for movies/shows) */}
+                  {completingItem.category === 'game' ? (
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-pixel text-purple-950 font-bold flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        <span>Hours Played Together</span>
+                      </label>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={wrappedHoursDisplay}
+                          onChange={e => setWrappedHoursDisplay(e.target.value)}
+                          placeholder="e.g. 12 hrs"
+                          maxLength={40}
+                          className="w-28 bg-white border border-purple-400 rounded-lg px-2 py-1 text-xs font-pixel text-purple-950"
+                        />
+                        {HOURS_QUICK_PICKS.map(preset => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => setWrappedHoursDisplay(preset)}
+                            className={`px-2 py-1 rounded text-[10px] font-pixel border cursor-pointer ${
+                              wrappedHoursDisplay === preset
+                                ? 'bg-purple-600 text-white border-purple-950'
+                                : 'bg-white text-purple-900 border-purple-300'
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="text-[10px] font-pixel text-purple-950 font-bold block mb-1">
+                        Watch Date Note (optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={wrappedWatchNote}
+                        onChange={e => setWrappedWatchNote(e.target.value)}
+                        placeholder="e.g. Late Night Stream"
+                        maxLength={120}
+                        className="w-full bg-white border border-purple-400 rounded-lg px-2.5 py-1.5 text-xs text-purple-950"
+                      />
+                    </div>
+                  )}
+
+                  {/* Rating + Review */}
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-pixel text-purple-950 font-bold">
+                        Rating:
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map(star => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => {
+                              sounds.playBlip(550 + star * 40);
+                              setWrappedRating(star);
+                            }}
+                            className="p-0.5 hover:scale-125 transition-transform cursor-pointer"
+                          >
+                            <Star
+                              className={`w-4 h-4 ${
+                                star <= Math.floor(wrappedRating)
+                                  ? 'fill-amber-400 text-amber-500'
+                                  : star - 0.5 === wrappedRating
+                                  ? 'fill-amber-300 text-amber-500'
+                                  : 'text-gray-300'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setWrappedRating(prev =>
+                              prev % 1 === 0
+                                ? Math.max(0.5, prev - 0.5)
+                                : Math.min(5, Math.ceil(prev))
+                            )
+                          }
+                          className="ml-1 px-1.5 py-0.5 bg-white border border-purple-300 rounded text-[10px] font-pixel text-purple-950 cursor-pointer"
+                        >
+                          {wrappedRating}/5
+                        </button>
+                      </div>
+                    </div>
+
+                    <textarea
+                      rows={2}
+                      value={wrappedReview}
+                      onChange={e => setWrappedReview(e.target.value)}
+                      placeholder="Optional review or thoughts..."
+                      maxLength={1000}
+                      className="w-full bg-white border border-purple-400 rounded-lg p-2 text-xs text-purple-950 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Question 2: Keep in Done list OR Confirm removal from Future Watchlist */}
+            <div className="bg-white border-2 border-pink-300 rounded-xl p-3.5 space-y-2.5">
+              <span className="font-pixel text-[11px] text-pink-950 font-bold block">
+                What should happen to it on the Future List?
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playBlip(600);
+                    setRemoveAfterComplete(false);
+                  }}
+                  className={`p-2.5 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                    !removeAfterComplete
+                      ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
+                      : 'bg-pink-50/40 border-pink-200 text-pink-900 hover:bg-pink-50'
+                  }`}
+                >
+                  <div className="font-pixel text-[11px] font-bold">
+                    Keep in "Done" List
+                  </div>
+                  <div className="text-[11px] opacity-80 mt-0.5">
+                    Checks it off so you can still see it under Done.
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playBlip(520);
+                    setRemoveAfterComplete(true);
+                  }}
+                  className={`p-2.5 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                    removeAfterComplete
+                      ? 'bg-rose-50 border-rose-600 text-rose-950'
+                      : 'bg-pink-50/40 border-pink-200 text-pink-900 hover:bg-pink-50'
+                  }`}
+                >
+                  <div className="font-pixel text-[11px] font-bold">
+                    Remove from Future List
+                  </div>
+                  <div className="text-[11px] opacity-80 mt-0.5">
+                    Clears it off the Future Watchlist once confirmed.
+                  </div>
+                </button>
+              </div>
+
+              {removeAfterComplete && (
+                <div className="bg-amber-50 border border-amber-400 rounded-lg p-2.5 flex items-start gap-2 text-xs text-amber-950">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Confirm removal:</strong> Confirming below will remove "
+                    {completingItem.title}" from your Future Watchlist
+                    {addToWrapped ? ' after adding it to Couple Wrapped' : ''}.
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-pink-200">
+              <button
+                type="button"
+                disabled={isConfirmingComplete}
+                onClick={() => setCompletingItem(null)}
+                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-pixel text-xs rounded-xl border border-gray-400 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isConfirmingComplete}
+                onClick={handleConfirmCompletion}
+                className={`px-4 py-2 text-white font-pixel text-xs rounded-xl border-2 border-pink-950 pixel-button flex items-center gap-1.5 cursor-pointer ${
+                  removeAfterComplete
+                    ? 'bg-rose-600 hover:bg-rose-700'
+                    : 'bg-pink-600 hover:bg-pink-700'
+                }`}
+              >
+                {isConfirmingComplete ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Check className="w-4 h-4" />
+                )}
+                <span>
+                  {isConfirmingComplete
+                    ? 'Saving...'
+                    : addToWrapped && removeAfterComplete
+                    ? 'Confirm: Add to Wrapped & Remove'
+                    : addToWrapped
+                    ? 'Add to Wrapped & Mark Done'
+                    : removeAfterComplete
+                    ? 'Confirm: Remove from List'
+                    : 'Mark as Done'}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       )}
