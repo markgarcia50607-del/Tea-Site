@@ -379,7 +379,7 @@ export const AddWrappedItemModal: React.FC<AddWrappedItemModalProps> = ({
                   onChange={e => setQuery(e.target.value)}
                   placeholder={
                     mediaType === 'game'
-                      ? 'Search a game (e.g. It Takes Two, Minecraft)...'
+                      ? 'Search a Steam or video game (e.g. R.E.P.O., PEAK, It Takes Two)...'
                       : mediaType === 'show'
                       ? 'Search a TV show (e.g. Arcane, Stranger Things)...'
                       : 'Search a movie (e.g. Spirited Away, Interstellar)...'

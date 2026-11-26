@@ -1051,7 +1051,7 @@ export const FutureWatchlistPlans: React.FC<FutureWatchlistPlansProps> = ({
                       onChange={e => setSearchQuery(e.target.value)}
                       placeholder={
                         modalCategory === 'game'
-                          ? 'Search a game we want to play...'
+                          ? 'Search a Steam or video game (e.g. R.E.P.O., PEAK)...'
                           : modalCategory === 'show'
                           ? 'Search a TV show to watch...'
                           : 'Search a movie to watch...'

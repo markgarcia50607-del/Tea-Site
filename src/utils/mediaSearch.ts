@@ -180,9 +180,87 @@ async function searchTVMazeShows(query: string): Promise<MediaSearchResult[]> {
   }
 }
 
+async function searchSteamGamesViaApi(query: string): Promise<MediaSearchResult[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
+  try {
+    const res = await fetch(`/api/steam-search?q=${encodeURIComponent(trimmed)}`);
+    if (!res.ok) return [];
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return [];
+    const data = await res.json();
+    if (!data?.success || !Array.isArray(data.items)) return [];
+    return data.items.map((item: any) => ({
+      externalId: String(item.externalId || `steam-${Math.random()}`),
+      mediaType: 'game' as const,
+      title: String(item.title || trimmed),
+      year: item.year ? String(item.year) : undefined,
+      posterUrl: String(item.posterUrl || ''),
+      genre: item.genre ? String(item.genre) : 'Steam Game',
+      synopsis: String(item.synopsis || 'Available on Steam'),
+      sourceLabel: String(item.sourceLabel || 'Steam'),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function searchWikidataSteamGames(query: string): Promise<MediaSearchResult[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
+  try {
+    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(
+      trimmed
+    )}&language=en&limit=8&format=json&origin=*`;
+    const res = await fetch(searchUrl);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const entities: any[] = Array.isArray(data?.search) ? data.search : [];
+    const ids = entities.map(e => e?.id).filter(Boolean).slice(0, 8);
+    if (ids.length === 0) return [];
+
+    const detailsUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(
+      ids.join('|')
+    )}&props=claims|descriptions|labels&languages=en&format=json&origin=*`;
+    const detailsRes = await fetch(detailsUrl);
+    if (!detailsRes.ok) return [];
+    const detailsData = await detailsRes.json();
+    const entitiesMap = detailsData?.entities || {};
+
+    const results: MediaSearchResult[] = [];
+    for (const id of ids) {
+      const entity = entitiesMap[id];
+      if (!entity) continue;
+      const steamClaim = entity?.claims?.P1733?.[0]?.mainsnak?.datavalue?.value;
+      if (!steamClaim || typeof steamClaim !== 'string') continue;
+
+      const label = entity?.labels?.en?.value || '';
+      const desc = entity?.descriptions?.en?.value || 'Steam Video Game';
+      if (!label) continue;
+
+      results.push({
+        externalId: `steam-wd-${steamClaim}`,
+        mediaType: 'game',
+        title: label,
+        year: extractYearFromText(desc),
+        posterUrl: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steamClaim}/header.jpg`,
+        genre: desc.charAt(0).toUpperCase() + desc.slice(1, 100),
+        synopsis: desc,
+        sourceLabel: 'Steam',
+      });
+    }
+
+    return results;
+  } catch {
+    return [];
+  }
+}
+
 /**
- * Searches real online catalogs (TVMaze + Wikipedia) without requiring API keys or login,
- * working reliably on both localhost and static Vercel deployments.
+ * Searches real online catalogs (Steam Store + TVMaze + Wikidata + Wikipedia)
+ * without requiring API keys or login.
  */
 export async function searchMediaCatalog(
   query: string,
@@ -191,21 +269,41 @@ export async function searchMediaCatalog(
   const trimmed = query.trim();
   if (!trimmed) return [];
 
+  const combined: MediaSearchResult[] = [];
+  const seenTitles = new Set<string>();
+
+  const pushUnique = (item: MediaSearchResult) => {
+    const key = item.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!key || seenTitles.has(key)) return;
+    seenTitles.add(key);
+    combined.push(item);
+  };
+
+  if (mediaType === 'game') {
+    const [steamRes, wikidataRes, wikiRes] = await Promise.allSettled([
+      searchSteamGamesViaApi(trimmed),
+      searchWikidataSteamGames(trimmed),
+      searchWikipediaMedia(trimmed, 'game'),
+    ]);
+
+    if (steamRes.status === 'fulfilled') {
+      steamRes.value.forEach(pushUnique);
+    }
+    if (wikidataRes.status === 'fulfilled') {
+      wikidataRes.value.forEach(pushUnique);
+    }
+    if (wikiRes.status === 'fulfilled') {
+      wikiRes.value.forEach(pushUnique);
+    }
+
+    return combined.slice(0, 12);
+  }
+
   if (mediaType === 'show') {
     const [tvMazeRes, wikiRes] = await Promise.allSettled([
       searchTVMazeShows(trimmed),
       searchWikipediaMedia(trimmed, 'show'),
     ]);
-
-    const combined: MediaSearchResult[] = [];
-    const seenTitles = new Set<string>();
-
-    const pushUnique = (item: MediaSearchResult) => {
-      const key = item.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (!key || seenTitles.has(key)) return;
-      seenTitles.add(key);
-      combined.push(item);
-    };
 
     if (tvMazeRes.status === 'fulfilled') {
       tvMazeRes.value.forEach(pushUnique);
@@ -219,3 +317,4 @@ export async function searchMediaCatalog(
 
   return searchWikipediaMedia(trimmed, mediaType);
 }
+

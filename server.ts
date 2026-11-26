@@ -3,6 +3,7 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { fetchSteamSearchResults } from './api/steam-search';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -84,6 +85,22 @@ app.get('/api/uploads/:filename', (req, res) => {
   // Set long-term cache for immutable user uploaded photos
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   res.sendFile(filePath);
+});
+
+// API endpoint: Search Steam Store catalog directly for games
+app.get('/api/steam-search', async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  if (!q.trim()) {
+    res.json({ success: true, items: [] });
+    return;
+  }
+  try {
+    const items = await fetchSteamSearchResults(q);
+    res.json({ success: true, items });
+  } catch (err) {
+    console.error('Error in GET /api/steam-search:', err);
+    res.json({ success: false, items: [] });
+  }
 });
 
 // API endpoint: Get all custom uploaded shared memories + list of deleted memory IDs
