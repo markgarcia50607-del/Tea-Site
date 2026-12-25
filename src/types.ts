@@ -7,7 +7,8 @@ export type HubTab =
   | 'clicker'
   | 'distance'
   | 'recap'
-  | 'cookie';
+  | 'cookie'
+  | 'videos';
 
 export type JokeTrickType = 'runaway' | 'growth' | 'teleport' | 'riddle' | 'ultimate_choice';
 
@@ -183,4 +184,44 @@ export interface FuturePlanItem {
   createdAt: number;
   updatedAt?: number;
 }
+
+export type VideoGroupCategory = 'series' | 'single' | 'edit' | 'surprise';
+export type VideoPlatform = 'youtube' | 'bilibili';
+
+export interface VideoGroup {
+  id: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  thumbnailUrl?: string;
+  category: VideoGroupCategory;
+  sortOrder?: number;
+  isDeleted?: boolean;
+  isPreset?: boolean;
+  createdAt: number;
+  updatedAt?: number;
+}
+
+export interface VideoEntry {
+  id: string;
+  groupId: string;
+  title: string;
+  platform: VideoPlatform;
+  url: string;
+  episodeNumber?: number;
+  notes?: string;
+  isDeleted?: boolean;
+  isPreset?: boolean;
+  createdAt: number;
+  updatedAt?: number;
+}
+
+export interface VideoComment {
+  id: string;
+  videoId: string;
+  author: WrappedPersona;
+  text: string;
+  createdAt: number;
+}
+
 

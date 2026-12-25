@@ -15,6 +15,7 @@ import { KissClicker } from './components/KissClicker';
 import { FortuneCookie } from './components/FortuneCookie';
 import { LoveDistanceMap } from './components/LoveDistanceMap';
 import { YearlyRecap } from './components/YearlyRecap';
+import { VideosForTing } from './components/VideosForTing';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import {
   DEFAULT_CONFIG,
@@ -22,12 +23,22 @@ import {
   INITIAL_FLOWERS,
   INITIAL_STICKY_NOTES,
 } from './data/initialData';
-import { HubTab, RelationshipConfig, PhotoMemory, FlowerItem, StickyNote } from './types';
+import { PRESET_VIDEO_ENTRIES, PRESET_VIDEO_GROUPS } from './data/videoData';
+import {
+  HubTab,
+  RelationshipConfig,
+  PhotoMemory,
+  FlowerItem,
+  StickyNote,
+  VideoEntry,
+  VideoGroup,
+} from './types';
 import { sounds } from './utils/audio';
 import {
   subscribeToCloudMemories,
   saveCloudMemory,
   deleteCloudMemory,
+  subscribeToVideosData,
 } from './firebase';
 
 export default function App() {
@@ -40,6 +51,12 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState<HubTab>('home');
   const [isMuted, setIsMuted] = useState<boolean>(!sounds.enabled);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+
+  // Videos Made for 婷 state (synced live from Firestore)
+  const [cloudVideoGroups, setCloudVideoGroups] = useState<VideoGroup[]>([]);
+  const [cloudVideoEntries, setCloudVideoEntries] = useState<VideoEntry[]>([]);
+  const [videosInitialGroupId, setVideosInitialGroupId] = useState<string | null>(null);
+  const [videosInitialCreate, setVideosInitialCreate] = useState(false);
 
   // Relationship configuration - auto-update to Tea and bony
   const [config, setConfig] = useState<RelationshipConfig>(() => {
@@ -146,6 +163,107 @@ export default function App() {
       unsubscribe();
     };
   }, []);
+
+  // Real-time Firebase Firestore listener for Videos Made for 婷
+  useEffect(() => {
+    const unsubVideos = subscribeToVideosData(
+      (groups) => setCloudVideoGroups(groups),
+      (entries) => setCloudVideoEntries(entries)
+    );
+    return () => {
+      unsubVideos();
+    };
+  }, []);
+
+  const activeVideoGroups = React.useMemo(() => {
+    const cloudById = new Map<string, VideoGroup>(cloudVideoGroups.map((g) => [g.id, g]));
+    const merged: VideoGroup[] = [];
+    const seen = new Set<string>();
+
+    for (const preset of PRESET_VIDEO_GROUPS) {
+      const override = cloudById.get(preset.id);
+      if (override) {
+        seen.add(preset.id);
+        if (!override.isDeleted) {
+          merged.push({
+            ...preset,
+            ...override,
+            isPreset: true,
+          });
+        }
+      } else {
+        seen.add(preset.id);
+        merged.push(preset);
+      }
+    }
+
+    for (const g of cloudVideoGroups) {
+      if (!seen.has(g.id) && !g.isDeleted) {
+        merged.push(g);
+      }
+    }
+
+    merged.sort((a, b) => {
+      const orderA = typeof a.sortOrder === 'number' ? a.sortOrder : 9999;
+      const orderB = typeof b.sortOrder === 'number' ? b.sortOrder : 9999;
+      if (orderA !== orderB) return orderA - orderB;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    return merged;
+  }, [cloudVideoGroups]);
+
+  const activeVideoEntries = React.useMemo(() => {
+    const cloudById = new Map<string, VideoEntry>(cloudVideoEntries.map((e) => [e.id, e]));
+    const merged: VideoEntry[] = [];
+    const seen = new Set<string>();
+
+    for (const preset of PRESET_VIDEO_ENTRIES) {
+      const override = cloudById.get(preset.id);
+      if (override) {
+        seen.add(preset.id);
+        if (!override.isDeleted) {
+          merged.push({
+            ...preset,
+            ...override,
+            isPreset: true,
+          });
+        }
+      } else {
+        seen.add(preset.id);
+        merged.push(preset);
+      }
+    }
+
+    for (const e of cloudVideoEntries) {
+      if (!seen.has(e.id) && !e.isDeleted) {
+        merged.push(e);
+      }
+    }
+
+    merged.sort((a, b) => {
+      const epA = typeof a.episodeNumber === 'number' ? a.episodeNumber : Number.MAX_SAFE_INTEGER;
+      const epB = typeof b.episodeNumber === 'number' ? b.episodeNumber : Number.MAX_SAFE_INTEGER;
+      if (epA !== epB) return epA - epB;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    });
+
+    return merged;
+  }, [cloudVideoEntries]);
+
+  const videoCountsByGroup = React.useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const e of activeVideoEntries) {
+      counts[e.groupId] = (counts[e.groupId] || 0) + 1;
+    }
+    return counts;
+  }, [activeVideoEntries]);
+
+  const handleOpenVideos = (groupId: string | null = null, openCreate = false) => {
+    setVideosInitialGroupId(groupId);
+    setVideosInitialCreate(openCreate);
+    setCurrentTab('videos');
+  };
 
   const handleRefresh = useCallback(() => {
     const saved = localStorage.getItem('pixel_romance_memories_v6');
@@ -314,6 +432,10 @@ export default function App() {
         currentTab={currentTab}
         onSelectTab={(tab) => {
           setInQuizMode(false);
+          if (tab === 'videos') {
+            setVideosInitialGroupId(null);
+            setVideosInitialCreate(false);
+          }
           setCurrentTab(tab as HubTab);
         }}
         onRestartQuiz={handleRestartQuiz}
@@ -338,7 +460,20 @@ export default function App() {
                 memoriesCount={memories.length}
                 flowersCount={flowers.length}
                 stickyNotesCount={stickyNotes.length}
+                videoGroups={activeVideoGroups}
+                videoCountsByGroup={videoCountsByGroup}
                 onSelectTab={setCurrentTab}
+                onOpenVideos={handleOpenVideos}
+              />
+            )}
+
+            {currentTab === 'videos' && (
+              <VideosForTing
+                groups={activeVideoGroups}
+                entries={activeVideoEntries}
+                initialGroupId={videosInitialGroupId}
+                initialOpenCreateGroup={videosInitialCreate}
+                onBack={() => setCurrentTab('home')}
               />
             )}
 

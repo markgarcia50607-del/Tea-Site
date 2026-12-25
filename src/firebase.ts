@@ -11,6 +11,9 @@ import {
 import {
   FuturePlanItem,
   PhotoMemory,
+  VideoComment,
+  VideoEntry,
+  VideoGroup,
   WrappedComment,
   WrappedFeedback,
   WrappedMediaItem,
@@ -85,6 +88,9 @@ const WRAPPED_ITEMS_COLLECTION = 'wrapped_items';
 const WRAPPED_FEEDBACK_COLLECTION = 'wrapped_feedback';
 const WRAPPED_COMMENTS_COLLECTION = 'wrapped_comments';
 const FUTURE_PLANS_COLLECTION = 'future_plans';
+const VIDEO_GROUPS_COLLECTION = 'video_groups';
+const VIDEO_ENTRIES_COLLECTION = 'video_entries';
+const VIDEO_COMMENTS_COLLECTION = 'video_comments';
 
 /**
  * Real-time listener for shared memories and deleted presets.
@@ -488,4 +494,271 @@ export async function deleteFuturePlan(planId: string): Promise<void> {
     throw err;
   }
 }
+
+/**
+ * Real-time listener for video groups/series and their YouTube/Bilibili entries.
+ */
+export function subscribeToVideosData(
+  onGroups: (groups: VideoGroup[]) => void,
+  onEntries: (entries: VideoEntry[]) => void
+): () => void {
+  const unsubGroups = onSnapshot(
+    collection(db, VIDEO_GROUPS_COLLECTION),
+    snapshot => {
+      const groups: VideoGroup[] = [];
+      snapshot.forEach(docSnap => {
+        const d = docSnap.data();
+        groups.push({
+          id: docSnap.id,
+          title: String(d.title || 'Untitled'),
+          subtitle: typeof d.subtitle === 'string' ? d.subtitle : undefined,
+          description: typeof d.description === 'string' ? d.description : undefined,
+          thumbnailUrl: typeof d.thumbnailUrl === 'string' ? d.thumbnailUrl : undefined,
+          category:
+            d.category === 'series' ||
+            d.category === 'single' ||
+            d.category === 'edit' ||
+            d.category === 'surprise'
+              ? d.category
+              : 'series',
+          sortOrder: typeof d.sortOrder === 'number' ? d.sortOrder : undefined,
+          isDeleted: typeof d.isDeleted === 'boolean' ? d.isDeleted : undefined,
+          createdAt: Number(d.createdAt || 0),
+          updatedAt: typeof d.updatedAt === 'number' ? d.updatedAt : undefined,
+        });
+      });
+      groups.sort((a, b) => {
+        const orderA = typeof a.sortOrder === 'number' ? a.sortOrder : 9999;
+        const orderB = typeof b.sortOrder === 'number' ? b.sortOrder : 9999;
+        if (orderA !== orderB) return orderA - orderB;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+      onGroups(groups);
+    },
+    err => {
+      handleFirestoreError(err, OperationType.GET, VIDEO_GROUPS_COLLECTION);
+    }
+  );
+
+  const unsubEntries = onSnapshot(
+    collection(db, VIDEO_ENTRIES_COLLECTION),
+    snapshot => {
+      const entries: VideoEntry[] = [];
+      snapshot.forEach(docSnap => {
+        const d = docSnap.data();
+        entries.push({
+          id: docSnap.id,
+          groupId: String(d.groupId || ''),
+          title: String(d.title || 'Untitled Video'),
+          platform: d.platform === 'bilibili' ? 'bilibili' : 'youtube',
+          url: String(d.url || ''),
+          episodeNumber: typeof d.episodeNumber === 'number' ? d.episodeNumber : undefined,
+          notes: typeof d.notes === 'string' ? d.notes : undefined,
+          isDeleted: typeof d.isDeleted === 'boolean' ? d.isDeleted : undefined,
+          createdAt: Number(d.createdAt || 0),
+          updatedAt: typeof d.updatedAt === 'number' ? d.updatedAt : undefined,
+        });
+      });
+      entries.sort((a, b) => {
+        const epA = typeof a.episodeNumber === 'number' ? a.episodeNumber : Number.MAX_SAFE_INTEGER;
+        const epB = typeof b.episodeNumber === 'number' ? b.episodeNumber : Number.MAX_SAFE_INTEGER;
+        if (epA !== epB) return epA - epB;
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+      onEntries(entries);
+    },
+    err => {
+      handleFirestoreError(err, OperationType.GET, VIDEO_ENTRIES_COLLECTION);
+    }
+  );
+
+  return () => {
+    unsubGroups();
+    unsubEntries();
+  };
+}
+
+/**
+ * Create or update a video group/series in Firestore.
+ * Strictly mirrors isValidVideoGroup in firestore.rules (omits client-only isPreset).
+ */
+export async function saveVideoGroup(group: VideoGroup): Promise<void> {
+  const path = `${VIDEO_GROUPS_COLLECTION}/${group.id}`;
+  try {
+    const payload: Record<string, any> = {
+      title: group.title.trim().slice(0, 160),
+      category: group.category,
+      createdAt: group.createdAt || Date.now(),
+      updatedAt: Date.now(),
+    };
+    if (group.subtitle !== undefined && group.subtitle.trim()) {
+      payload.subtitle = group.subtitle.trim().slice(0, 160);
+    }
+    if (group.description !== undefined && group.description.trim()) {
+      payload.description = group.description.trim().slice(0, 1000);
+    }
+    if (group.thumbnailUrl !== undefined && group.thumbnailUrl.trim()) {
+      payload.thumbnailUrl = group.thumbnailUrl.trim().slice(0, 750000);
+    }
+    if (typeof group.sortOrder === 'number' && !Number.isNaN(group.sortOrder)) {
+      payload.sortOrder = group.sortOrder;
+    }
+    if (typeof group.isDeleted === 'boolean') {
+      payload.isDeleted = group.isDeleted;
+    }
+
+    await setDoc(doc(db, VIDEO_GROUPS_COLLECTION, group.id), payload);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
+    throw err;
+  }
+}
+
+/**
+ * Delete a video group (soft-deletes preset groups so they stay hidden across devices).
+ */
+export async function deleteVideoGroup(group: VideoGroup): Promise<void> {
+  const path = `${VIDEO_GROUPS_COLLECTION}/${group.id}`;
+  try {
+    if (group.isPreset) {
+      await saveVideoGroup({
+        ...group,
+        isDeleted: true,
+        updatedAt: Date.now(),
+      });
+      return;
+    }
+    await deleteDoc(doc(db, VIDEO_GROUPS_COLLECTION, group.id));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+    throw err;
+  }
+}
+
+/**
+ * Create or update a YouTube/Bilibili video entry belonging to a group.
+ * Strictly mirrors isValidVideoEntry in firestore.rules.
+ */
+export async function saveVideoEntry(entry: VideoEntry): Promise<void> {
+  const path = `${VIDEO_ENTRIES_COLLECTION}/${entry.id}`;
+  try {
+    const payload: Record<string, any> = {
+      groupId: entry.groupId.trim().slice(0, 128),
+      title: entry.title.trim().slice(0, 200),
+      platform: entry.platform === 'bilibili' ? 'bilibili' : 'youtube',
+      url: entry.url.trim().slice(0, 1000),
+      createdAt: entry.createdAt || Date.now(),
+      updatedAt: Date.now(),
+    };
+    if (
+      typeof entry.episodeNumber === 'number' &&
+      !Number.isNaN(entry.episodeNumber) &&
+      entry.episodeNumber >= 0
+    ) {
+      payload.episodeNumber = Math.min(9999, Math.round(entry.episodeNumber));
+    }
+    if (entry.notes !== undefined && entry.notes.trim()) {
+      payload.notes = entry.notes.trim().slice(0, 800);
+    }
+    if (typeof entry.isDeleted === 'boolean') {
+      payload.isDeleted = entry.isDeleted;
+    }
+
+    await setDoc(doc(db, VIDEO_ENTRIES_COLLECTION, entry.id), payload);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
+    throw err;
+  }
+}
+
+/**
+ * Delete a single video entry from Firestore (soft-deletes preset entries so they stay hidden across devices).
+ */
+export async function deleteVideoEntry(entryOrId: VideoEntry | string): Promise<void> {
+  const id = typeof entryOrId === 'string' ? entryOrId : entryOrId.id;
+  const path = `${VIDEO_ENTRIES_COLLECTION}/${id}`;
+  try {
+    if (typeof entryOrId !== 'string' && entryOrId.isPreset) {
+      await saveVideoEntry({
+        ...entryOrId,
+        isDeleted: true,
+        updatedAt: Date.now(),
+      });
+      return;
+    }
+    await deleteDoc(doc(db, VIDEO_ENTRIES_COLLECTION, id));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+    throw err;
+  }
+}
+
+/**
+ * Real-time listener for per-video comments grouped by videoId.
+ */
+export function subscribeToVideoComments(
+  onComments: (commentsByVideo: Record<string, VideoComment[]>) => void
+): () => void {
+  const unsub = onSnapshot(
+    collection(db, VIDEO_COMMENTS_COLLECTION),
+    snapshot => {
+      const grouped: Record<string, VideoComment[]> = {};
+      snapshot.forEach(docSnap => {
+        const d = docSnap.data();
+        const videoId = String(d.videoId || '');
+        if (!videoId) return;
+        if (!grouped[videoId]) grouped[videoId] = [];
+        grouped[videoId].push({
+          id: docSnap.id,
+          videoId,
+          author: d.author === 'tea' ? 'tea' : 'bony',
+          text: String(d.text || ''),
+          createdAt: Number(d.createdAt || 0),
+        });
+      });
+      Object.values(grouped).forEach(list => {
+        list.sort((a, b) => a.createdAt - b.createdAt);
+      });
+      onComments(grouped);
+    },
+    err => {
+      handleFirestoreError(err, OperationType.GET, VIDEO_COMMENTS_COLLECTION);
+    }
+  );
+
+  return () => unsub();
+}
+
+/**
+ * Post a comment on a specific video or episode.
+ * Strictly mirrors isValidVideoComment in firestore.rules.
+ */
+export async function addVideoComment(comment: VideoComment): Promise<void> {
+  const path = `${VIDEO_COMMENTS_COLLECTION}/${comment.id}`;
+  try {
+    await setDoc(doc(db, VIDEO_COMMENTS_COLLECTION, comment.id), {
+      videoId: comment.videoId.trim().slice(0, 128),
+      author: comment.author === 'tea' ? 'tea' : 'bony',
+      text: comment.text.trim().slice(0, 1000),
+      createdAt: comment.createdAt || Date.now(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, path);
+    throw err;
+  }
+}
+
+/**
+ * Delete a comment from a video.
+ */
+export async function deleteVideoComment(commentId: string): Promise<void> {
+  const path = `${VIDEO_COMMENTS_COLLECTION}/${commentId}`;
+  try {
+    await deleteDoc(doc(db, VIDEO_COMMENTS_COLLECTION, commentId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+    throw err;
+  }
+}
+
 

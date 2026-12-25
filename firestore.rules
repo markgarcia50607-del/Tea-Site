@@ -107,6 +107,49 @@ service cloud.firestore {
         (!('updatedAt' in data) || (data.updatedAt is number));
     }
 
+    function isValidVideoGroup(data) {
+      return data.keys().hasAll(['title', 'category', 'createdAt']) &&
+        data.keys().hasOnly([
+          'title', 'subtitle', 'description', 'thumbnailUrl',
+          'category', 'sortOrder', 'isDeleted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 160 &&
+        data.category in ['series', 'single', 'edit', 'surprise'] &&
+        data.createdAt is number &&
+        (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 160)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+        (!('thumbnailUrl' in data) || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 750000)) &&
+        (!('sortOrder' in data) || (data.sortOrder is number)) &&
+        (!('isDeleted' in data) || (data.isDeleted is bool)) &&
+        (!('updatedAt' in data) || (data.updatedAt is number));
+    }
+
+    function isValidVideoEntry(data) {
+      return data.keys().hasAll(['groupId', 'title', 'platform', 'url', 'createdAt']) &&
+        data.keys().hasOnly([
+          'groupId', 'title', 'platform', 'url',
+          'episodeNumber', 'notes', 'isDeleted', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.groupId) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.platform in ['youtube', 'bilibili'] &&
+        data.url is string && data.url.size() > 0 && data.url.size() <= 1000 &&
+        data.createdAt is number &&
+        (!('episodeNumber' in data) || (data.episodeNumber is number && data.episodeNumber >= 0 && data.episodeNumber <= 9999)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 800)) &&
+        (!('isDeleted' in data) || (data.isDeleted is bool)) &&
+        (!('updatedAt' in data) || (data.updatedAt is number));
+    }
+
+    function isValidVideoComment(data) {
+      return data.keys().hasAll(['videoId', 'author', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['videoId', 'author', 'text', 'createdAt']) &&
+        isValidId(data.videoId) &&
+        data.author in ['bony', 'tea'] &&
+        data.text is string && data.text.size() > 0 && data.text.size() <= 1000 &&
+        data.createdAt is number;
+    }
+
     // Shared photo memories collection (open link collaboration)
     match /shared_memories/{memoryId} {
       allow read: if true;
@@ -163,6 +206,40 @@ service cloud.firestore {
           'priority', 'completed', 'completedBy', 'completedAt', 'updatedAt'
         ]);
       allow delete: if isValidId(planId);
+    }
+
+    // Video groups & short drama series made for 婷
+    match /video_groups/{groupId} {
+      allow read: if true;
+      allow create: if isValidId(groupId) && isValidVideoGroup(incoming());
+      allow update: if isValidId(groupId) && isValidVideoGroup(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'description', 'thumbnailUrl',
+          'category', 'sortOrder', 'isDeleted', 'updatedAt'
+        ]);
+      allow delete: if isValidId(groupId);
+    }
+
+    // Individual YouTube and Bilibili videos grouped under video_groups
+    match /video_entries/{videoId} {
+      allow read: if true;
+      allow create: if isValidId(videoId) && isValidVideoEntry(incoming());
+      allow update: if isValidId(videoId) && isValidVideoEntry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'groupId', 'title', 'platform', 'url',
+          'episodeNumber', 'notes', 'isDeleted', 'updatedAt'
+        ]);
+      allow delete: if isValidId(videoId);
+    }
+
+    // Synced comments on individual videos made for 婷
+    match /video_comments/{commentId} {
+      allow read: if true;
+      allow create: if isValidId(commentId) && isValidVideoComment(incoming());
+      allow update: if false;
+      allow delete: if isValidId(commentId);
     }
   }
 }

@@ -277,6 +277,142 @@
         }
       },
       "required": ["category", "title", "addedBy", "completed", "createdAt"]
+    },
+    "VideoGroup": {
+      "title": "VideoGroup",
+      "description": "A video or multi-episode short drama series group made for 婷",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Title of the video group or series"
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional subtitle or Chinese title"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional synopsis or note about the series/video"
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 750000,
+          "description": "Local path, URL, or compressed image data URL for the group poster"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["series", "single", "edit", "surprise"],
+          "maxLength": 20,
+          "description": "Type of video group"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Optional display sort order"
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "Marks a preset group as hidden/deleted"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when created"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp when last updated"
+        }
+      },
+      "required": ["title", "category", "createdAt"]
+    },
+    "VideoEntry": {
+      "title": "VideoEntry",
+      "description": "An individual YouTube or Bilibili video belonging to a VideoGroup",
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent VideoGroup ID"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Episode or video title"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["youtube", "bilibili"],
+          "maxLength": 20,
+          "description": "Hosting platform"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "External YouTube or Bilibili video URL"
+        },
+        "episodeNumber": {
+          "type": "number",
+          "description": "Optional episode or part ordering number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Optional note about this episode or video"
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "Marks a preset video entry as hidden/deleted"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when added"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp when last updated"
+        }
+      },
+      "required": ["groupId", "title", "platform", "url", "createdAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "A comment left by bony or Tea on a specific video or episode",
+      "type": "object",
+      "properties": {
+        "videoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the VideoEntry being commented on"
+        },
+        "author": {
+          "type": "string",
+          "enum": ["bony", "tea"],
+          "maxLength": 20,
+          "description": "Who posted the comment"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Comment body"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp when the comment was posted"
+        }
+      },
+      "required": ["videoId", "author", "text", "createdAt"]
     }
   },
   "firestore": {
@@ -303,6 +439,18 @@
     "/future_plans/{planId}": {
       "schema": "FuturePlanItem",
       "description": "Shared future movies, TV shows, games, and couple plans list"
+    },
+    "/video_groups/{groupId}": {
+      "schema": "VideoGroup",
+      "description": "Video series and groups created for 婷"
+    },
+    "/video_entries/{videoId}": {
+      "schema": "VideoEntry",
+      "description": "Individual YouTube and Bilibili videos grouped under video_groups"
+    },
+    "/video_comments/{commentId}": {
+      "schema": "VideoComment",
+      "description": "Synced comments left by bony and Tea on individual videos"
     }
   }
 }
