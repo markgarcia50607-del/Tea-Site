@@ -272,6 +272,29 @@ app.delete('/api/shared-memories/:id', (req, res) => {
   }
 });
 
+// Serve The Duck and the Frog interactive 3D love book & voice MP3s directly
+// (prevents Vite SPA fallback from intercepting /duck-and-frog/index.html or /voice/*.mp3)
+const DUCK_BOOK_PUBLIC_DIR = path.resolve(process.cwd(), 'public', 'duck-and-frog');
+const DUCK_BOOK_DIST_DIR = path.resolve(process.cwd(), 'dist', 'duck-and-frog');
+app.get('/duck-and-frog', (_req, res) => {
+  res.redirect(302, '/duck-and-frog/index.html');
+});
+app.use(
+  '/duck-and-frog',
+  express.static(
+    fs.existsSync(DUCK_BOOK_PUBLIC_DIR) ? DUCK_BOOK_PUBLIC_DIR : DUCK_BOOK_DIST_DIR,
+    {
+      index: 'index.html',
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.mp3')) {
+          res.setHeader('Content-Type', 'audio/mpeg');
+          res.setHeader('Accept-Ranges', 'bytes');
+        }
+      },
+    }
+  )
+);
+
 // Setup Vite middleware in dev or static server in prod
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';

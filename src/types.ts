@@ -8,7 +8,8 @@ export type HubTab =
   | 'distance'
   | 'recap'
   | 'cookie'
-  | 'videos';
+  | 'videos'
+  | 'storybook';
 
 export type JokeTrickType = 'runaway' | 'growth' | 'teleport' | 'riddle' | 'ultimate_choice';
 

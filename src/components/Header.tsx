@@ -85,6 +85,14 @@ export const Header: React.FC<HeaderProps> = ({
               <span>Videos</span>
             </button>
             <button
+              onClick={() => onSelectTab('storybook')}
+              className={`px-2 py-1 rounded text-[11px] font-pixel transition-colors flex items-center gap-1 ${
+                currentTab === 'storybook' ? 'bg-amber-600 text-white' : 'text-pink-950 hover:bg-pink-300'
+              }`}
+            >
+              <span>Book</span>
+            </button>
+            <button
               onClick={() => onSelectTab('album')}
               className={`px-2 py-1 rounded text-[11px] font-pixel transition-colors ${
                 currentTab === 'album' ? 'bg-pink-600 text-white' : 'text-pink-950 hover:bg-pink-300'

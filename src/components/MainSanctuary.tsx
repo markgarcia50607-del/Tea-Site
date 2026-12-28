@@ -12,12 +12,15 @@ import {
   Film,
   Play,
   Plus,
+  BookOpen,
+  Volume2,
 } from 'lucide-react';
 import { HubTab, RelationshipConfig, VideoGroup } from '../types';
 import { sounds } from '../utils/audio';
 import { FutureWatchlistPlans } from './FutureWatchlistPlans';
 
 const DUCK_FROG_ICON = '/src/assets/images/duck_frog_pixel_1789436520130.jpg';
+const DUCK_FROG_KISS = '/src/assets/images/duck_frog_kiss_1789436531760.jpg';
 
 interface MainSanctuaryProps {
   config: RelationshipConfig;
@@ -451,6 +454,55 @@ export const MainSanctuary: React.FC<MainSanctuaryProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {/* Featured Full-Width Card: The Duck and the Frog 3D Interactive Love Book */}
+          <button
+            id="hub-square-storybook"
+            onClick={() => {
+              sounds.playBlip(720);
+              onSelectTab('storybook');
+            }}
+            className="sm:col-span-2 bg-linear-to-r from-amber-100 via-rose-50 to-amber-100 hover:from-amber-200/80 hover:to-rose-100/80 border-4 border-pink-900 rounded-2xl p-6 sm:p-7 pixel-shadow-lg text-left transition-all duration-200 hover:-translate-y-1 cursor-pointer group"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-pink-950 overflow-hidden pixel-shadow bg-amber-200 shrink-0 mx-auto sm:mx-0 group-hover:scale-105 transition-transform">
+                <img
+                  src={DUCK_FROG_KISS}
+                  alt="The Duck and the Frog interactive love book"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              <div className="flex-1 text-center sm:text-left">
+                <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap mb-2">
+                  <span className="font-pixel text-[9px] bg-amber-600 text-white px-2 py-0.5 rounded border border-amber-950 inline-flex items-center gap-1">
+                    <BookOpen className="w-3 h-3" />
+                    3D POP-UP LOVE BOOK
+                  </span>
+                  <span className="font-pixel text-[9px] bg-rose-500 text-white px-2 py-0.5 rounded border border-rose-950 inline-flex items-center gap-1">
+                    <Volume2 className="w-3 h-3" />
+                    WITH VOICE AUDIO
+                  </span>
+                  <span className="font-pixel text-[9px] bg-white text-pink-900 px-2 py-0.5 rounded border border-pink-700">
+                    EN / 中文
+                  </span>
+                </div>
+
+                <h3 className="font-pixel text-base sm:text-xl text-pink-950 font-bold mb-1.5">
+                  THE DUCK AND THE FROG
+                </h3>
+                <p className="text-xs sm:text-sm text-pink-800 font-medium leading-relaxed max-w-2xl">
+                  I made this little interactive storybook for you about our love, how we found each other, and all the future plans I can&apos;t wait to live with you.
+                </p>
+
+                <div className="mt-4 pt-3 border-t-2 border-dashed border-amber-400/70 flex items-center justify-center sm:justify-between text-xs font-pixel text-pink-900 gap-3">
+                  <span>Open Love Book &amp; Listen →</span>
+                  <span className="text-base hidden sm:inline">🦆💚🐸📖</span>
+                </div>
+              </div>
+            </div>
+          </button>
+
           {/* Big Square 1: Timer Together */}
           <button
             id="hub-square-timer"

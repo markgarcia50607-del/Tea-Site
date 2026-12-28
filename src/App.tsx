@@ -16,6 +16,7 @@ import { FortuneCookie } from './components/FortuneCookie';
 import { LoveDistanceMap } from './components/LoveDistanceMap';
 import { YearlyRecap } from './components/YearlyRecap';
 import { VideosForTing } from './components/VideosForTing';
+import { LoveBookView } from './components/LoveBookView';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import {
   DEFAULT_CONFIG,
@@ -475,6 +476,10 @@ export default function App() {
                 initialOpenCreateGroup={videosInitialCreate}
                 onBack={() => setCurrentTab('home')}
               />
+            )}
+
+            {currentTab === 'storybook' && (
+              <LoveBookView onBack={() => setCurrentTab('home')} />
             )}
 
             {currentTab === 'timer' && (
